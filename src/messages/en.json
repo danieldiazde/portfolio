@@ -3,7 +3,6 @@
     "home": "Home",
     "experience": "Experience",
     "projects": "Projects",
-    "writing": "Writing",
     "resume": "Resume",
     "contact": "Contact",
     "menu": "Menu"
@@ -29,7 +28,6 @@
     "focusTitle": "Technical focus areas",
     "featuredTitle": "Projects",
     "experienceTitle": "Experience",
-    "writingTitle": "Writing",
     "resumeTitle": "Resume focus areas",
     "contactTitle": "Open to internships, research opportunities, and technical collaborations."
   },
@@ -61,22 +59,6 @@
   "experience": {
     "title": "Experience",
     "description": "Education, project work, hackathons, research direction, and leadership."
-  },
-  "writing": {
-    "title": "Writing",
-    "backHome": "Back home",
-    "description": "A record of what I’m learning as I build projects, study technical systems, and develop my engineering judgment.",
-    "subtitle": "Ideas, lessons, and opinions from my building journey.",
-    "view": "View writing",
-    "viewAll": "View writings",
-    "showPrevious": "Show previous writing item",
-    "showNext": "Show next writing item",
-    "statusDraft": "Draft",
-    "statusPlanned": "Coming soon",
-    "statusPublished": "Published",
-    "readingTime": "{minutes} min read",
-    "empty": "No posts yet — check back soon.",
-    "draftBanner": "This post is a working draft."
   },
   "resume": {
     "title": "Resume",

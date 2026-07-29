@@ -34,7 +34,11 @@ export function useActiveHomeSection() {
         document.documentElement.scrollHeight - 2;
 
       setActiveHash(
-        activeSection ? `#${activeSection}` : isAtBottom ? "#writing" : "",
+        activeSection
+          ? `#${activeSection}`
+          : isAtBottom
+            ? `#${homeSections[homeSections.length - 1]}`
+            : "",
       );
     }
 
@@ -57,13 +61,6 @@ export function useActiveHomeSection() {
   }, [pathname]);
 
   function isActiveSection(section: HomeSection) {
-    if (section === "writing") {
-      return (
-        (pathname === "/" && activeHash === "#writing") ||
-        pathname === "/writing"
-      );
-    }
-
     return pathname === "/" && activeHash === `#${section}`;
   }
 

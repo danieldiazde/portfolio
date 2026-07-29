@@ -3,7 +3,6 @@
     "home": "Inicio",
     "experience": "Experiencia",
     "projects": "Proyectos",
-    "writing": "Escritos",
     "resume": "CV",
     "contact": "Contacto",
     "menu": "Menú"
@@ -29,7 +28,6 @@
     "focusTitle": "Áreas de enfoque técnico",
     "featuredTitle": "Proyectos",
     "experienceTitle": "Experiencia",
-    "writingTitle": "Escritos",
     "resumeTitle": "Enfoques de CV",
     "contactTitle": "Abierto a prácticas, oportunidades de investigación y colaboraciones técnicas."
   },
@@ -61,22 +59,6 @@
   "experience": {
     "title": "Experiencia",
     "description": "Educación, proyectos, hackathons, dirección de investigación y liderazgo."
-  },
-  "writing": {
-    "title": "Escritos",
-    "backHome": "Volver al inicio",
-    "description": "Un registro de lo que aprendo mientras construyo proyectos, estudio sistemas técnicos y desarrollo mi criterio como ingeniero.",
-    "subtitle": "Ideas, lecciones y opiniones de mi camino construyendo.",
-    "view": "Ver escrito",
-    "viewAll": "Ver escritos",
-    "showPrevious": "Mostrar entrada anterior",
-    "showNext": "Mostrar siguiente entrada",
-    "statusDraft": "Borrador",
-    "statusPlanned": "Próximamente",
-    "statusPublished": "Publicado",
-    "readingTime": "{minutes} min de lectura",
-    "empty": "Aún no hay publicaciones — vuelve pronto.",
-    "draftBanner": "Esta entrada es un borrador en proceso."
   },
   "resume": {
     "title": "CV",

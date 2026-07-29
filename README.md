@@ -41,7 +41,6 @@ from this folder instead of hardcoding portfolio data.
 - `src/content/socials.ts` controls GitHub, LinkedIn, email, and social helpers.
 - `src/content/projects.ts` controls homepage project cards and project links.
 - `src/content/experience.ts` controls the experience timeline.
-- `src/content/writing/` contains localized MDX articles for the writing pages.
 - `src/content/resumes.ts` controls resume cards and PDF availability.
 
 Shared navigation lives in `src/config/navigation.ts`. Add or remove homepage
@@ -94,12 +93,6 @@ download buttons are hidden and the resume section renders as unavailable.
 ## Editing Experience
 
 Edit `src/content/experience.ts`. The timeline renders the array in order.
-
-## Editing Writing
-
-Add or update localized MDX files under `src/content/writing/<slug>/en.mdx` and
-`src/content/writing/<slug>/es.mdx`. The writing index and article pages are
-generated from those files.
 
 ## Environment Variables
 
