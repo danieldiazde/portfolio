@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -14,14 +15,18 @@ export const metadata: Metadata = {
   description: site.description,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen antialiased">
+    <html lang={locale} suppressHydrationWarning>
+      {/* Browser extensions (Grammarly, ColorZilla) inject attributes here
+          before React hydrates, so mismatches on body are expected. */}
+      <body className="min-h-screen antialiased" suppressHydrationWarning>
         {children}
         <Analytics />
       </body>
