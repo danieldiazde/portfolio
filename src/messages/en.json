@@ -3,6 +3,7 @@
     "home": "Home",
     "experience": "Experience",
     "projects": "Projects",
+    "awards": "Honors & Activities",
     "resume": "Resume",
     "contact": "Contact",
     "menu": "Menu"
@@ -43,10 +44,12 @@
     "robotics": "Robotics / Embedded",
     "ctaSite": "Site",
     "ctaGithub": "GitHub",
+    "details": "Details",
     "expandLabel": "Expand {title}",
     "showPrevious": "Show previous project",
     "showNext": "Show next project",
     "techStack": "Tech stack",
+    "highlights": "Highlights",
     "imagesComingSoon": "Project visuals coming soon",
     "dialogLabel": "Project details: {title}"
   },
@@ -59,6 +62,14 @@
   "experience": {
     "title": "Experience",
     "description": "Education, project work, hackathons, research direction, and leadership."
+  },
+  "awards": {
+    "title": "Honors & Activities",
+    "description": "Competitions, honors, and recognitions.",
+    "showPrevious": "Show previous item",
+    "showNext": "Show next item",
+    "expandLabel": "Expand {title}",
+    "dialogLabel": "Honor details: {title}"
   },
   "resume": {
     "title": "Resume",

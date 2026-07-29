@@ -3,6 +3,7 @@
     "home": "Inicio",
     "experience": "Experiencia",
     "projects": "Proyectos",
+    "awards": "Honores y Actividades",
     "resume": "CV",
     "contact": "Contacto",
     "menu": "Menú"
@@ -43,10 +44,12 @@
     "robotics": "Robótica / Embebidos",
     "ctaSite": "Sitio",
     "ctaGithub": "GitHub",
+    "details": "Detalles",
     "expandLabel": "Expandir {title}",
     "showPrevious": "Mostrar proyecto anterior",
     "showNext": "Mostrar siguiente proyecto",
     "techStack": "Stack técnico",
+    "highlights": "Destacados",
     "imagesComingSoon": "Imágenes del proyecto próximamente",
     "dialogLabel": "Detalles del proyecto: {title}"
   },
@@ -59,6 +62,14 @@
   "experience": {
     "title": "Experiencia",
     "description": "Educación, proyectos, hackathons, dirección de investigación y liderazgo."
+  },
+  "awards": {
+    "title": "Honores y Actividades",
+    "description": "Competencias, honores y reconocimientos.",
+    "showPrevious": "Mostrar elemento anterior",
+    "showNext": "Mostrar siguiente elemento",
+    "expandLabel": "Expandir {title}",
+    "dialogLabel": "Detalles del reconocimiento: {title}"
   },
   "resume": {
     "title": "CV",

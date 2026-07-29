@@ -210,6 +210,8 @@ export function ProjectDrawer({
   const shortDescription = project
     ? pick(project.shortDescription, locale)
     : "";
+  const highlights =
+    project?.highlights?.map((highlight) => pick(highlight, locale)) ?? [];
 
   useEffect(() => {
     if (!project) {
@@ -249,7 +251,7 @@ export function ProjectDrawer({
             aria-label={t("dialogLabel", { title })}
             {...sheetMotion}
             style={{ width: "min(88vw, 1180px)" }}
-            className="absolute bottom-0 left-0 right-0 mx-auto max-h-[86vh] overflow-y-auto overflow-x-hidden rounded-t-[1.75rem] bg-white shadow-2xl shadow-slate-950/25"
+            className="no-scrollbar absolute bottom-0 left-0 right-0 mx-auto max-h-[86vh] overflow-y-auto overflow-x-hidden rounded-t-[1.75rem] bg-white shadow-2xl shadow-slate-950/25"
           >
             <div className="relative px-6 py-10 sm:px-12 sm:py-12 lg:px-14">
               <button
@@ -319,6 +321,30 @@ export function ProjectDrawer({
                   </ul>
                 </div>
               </div>
+
+              {highlights.length > 0 ? (
+                <div className="mt-12 border-t border-border pt-8">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                    {t("highlights")}
+                  </p>
+                  <ul className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+                    {highlights.map((highlight) => (
+                      <li
+                        key={highlight}
+                        className="flex min-w-0 items-start gap-3"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-[0.6875rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#244f4a]/45"
+                        />
+                        <p className="min-w-0 break-words text-[0.9375rem] leading-7 text-slate-600">
+                          {highlight}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
 
               <ProjectImageLayout
                 project={project}

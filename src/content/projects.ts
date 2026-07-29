@@ -15,6 +15,8 @@ export const PROJECT_PREVIEW_DESCRIPTION_MAX_LENGTH = 76;
 export const PROJECT_SHORT_DESCRIPTION_MAX_LENGTH = 180;
 export const PROJECT_TECH_STACK_LIMIT = 6;
 export const PROJECT_DRAWER_IMAGE_LIMIT = 3;
+export const PROJECT_HIGHLIGHT_LIMIT = 3;
+export const PROJECT_HIGHLIGHT_MAX_LENGTH = 240;
 
 export type ProjectImage = {
   id: string;
@@ -34,6 +36,7 @@ export type Project = {
   title: Localized<string>;
   previewDescription: Localized<string>;
   shortDescription: Localized<string>;
+  highlights?: Localized<string>[];
   imageLayout: ProjectImageLayout;
   images: ProjectImage[];
 };
@@ -65,6 +68,26 @@ function defineProject(project: Project): Project {
     "shortDescription",
     PROJECT_SHORT_DESCRIPTION_MAX_LENGTH,
   );
+
+  if (project.highlights) {
+    if (project.highlights.length > PROJECT_HIGHLIGHT_LIMIT) {
+      throw new Error(
+        `${project.slug}.highlights must include ${PROJECT_HIGHLIGHT_LIMIT} items or fewer.`,
+      );
+    }
+
+    project.highlights.forEach((highlight, index) => {
+      for (const locale of ["en", "es"] as const) {
+        const value = highlight[locale];
+
+        if (value.length > PROJECT_HIGHLIGHT_MAX_LENGTH) {
+          throw new Error(
+            `${project.slug}.highlights[${index}].${locale} must be ${PROJECT_HIGHLIGHT_MAX_LENGTH} characters or fewer. Current length: ${value.length}.`,
+          );
+        }
+      }
+    });
+  }
 
   if (project.techStack.length > PROJECT_TECH_STACK_LIMIT) {
     throw new Error(
@@ -100,7 +123,14 @@ export const projects: Project[] = [
     category: "ai-ml",
     featured: true,
     status: "active",
-    techStack: ["Python", "C++17", "pybind11", "NumPy", "CMake", "pytest"],
+    techStack: [
+      "C++20",
+      "Python",
+      "pybind11",
+      "CMake",
+      "GitHub Actions",
+      "pytest",
+    ],
     image: "autograd",
     githubUrl: "https://github.com/danieldiazde/irongrad",
     title: {
@@ -112,8 +142,8 @@ export const projects: Project[] = [
       es: "Un framework de deep learning con autograd en modo reverso.",
     },
     shortDescription: {
-      en: "A from-scratch deep learning framework in C++17 with reverse-mode autograd, NumPy broadcasting, and pybind11 bindings exposing Tensor, nn.Linear, MSE loss, and SGD.",
-      es: "Un framework de deep learning desde cero en C++17 con autograd reverso, broadcasting NumPy y bindings pybind11 que exponen Tensor, nn.Linear, MSE y SGD.",
+      en: "A C++20 tensor library with reverse-mode autograd exposed to Python via pybind11. Cache-blocked matmul for a 2× speedup; CI runs ASan/UBSan and finite-difference gradient checks.",
+      es: "Una librería de tensores en C++20 con autograd reverso expuesta a Python vía pybind11. Matmul con bloqueo de caché para 2× de speedup; CI corre ASan/UBSan y checks de gradiente.",
     },
     imageLayout: "one",
     images: [
@@ -121,6 +151,34 @@ export const projects: Project[] = [
         id: "autograd-demo",
         label: { en: "Autograd demo", es: "Demo de autograd" },
         src: "/images/projects/autograd-demo.png",
+      },
+    ],
+  }),
+  defineProject({
+    slug: "archer",
+    category: "data",
+    featured: true,
+    status: "completed",
+    techStack: ["Python", "Pandas", "NumPy", "Parquet", "pytest"],
+    image: "finance",
+    githubUrl: "https://github.com/danieldiazde/archer",
+    title: {
+      en: "Archer",
+      es: "Archer",
+    },
+    previewDescription: {
+      en: "A reproducible market data and volatility forecasting platform.",
+      es: "Plataforma reproducible de datos de mercado y pronóstico de volatilidad.",
+    },
+    shortDescription: {
+      en: "An event-driven platform over a bronze/silver Parquet store with SHA-256 manifests and atomic writes. Four volatility models benchmarked over 3,100+ runs; best cut error 25.7%.",
+      es: "Plataforma orientada a eventos sobre un store Parquet con manifiestos SHA-256 y escrituras atómicas. 4 modelos de volatilidad en 3,100+ corridas; el mejor bajó el error 25.7%.",
+    },
+    imageLayout: "one",
+    images: [
+      {
+        id: "backtest",
+        label: { en: "Backtest results", es: "Resultados de backtest" },
       },
     ],
   }),

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AwardsSection } from "@/components/sections/awards-section";
 import { ExperienceTimeline } from "@/components/sections/experience-timeline";
 import { FeaturedProjects } from "@/components/sections/featured-projects";
 import { HeroSection } from "@/components/sections/hero-section";
@@ -26,6 +27,7 @@ export default function HomePage() {
       <HeroSection />
       <ExperienceTimeline />
       <FeaturedProjects />
+      <AwardsSection />
     </>
   );
 }
