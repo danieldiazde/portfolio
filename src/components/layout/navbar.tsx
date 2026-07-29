@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { HomeSection } from "@/config/navigation";
 import { primaryNavItems } from "@/config/navigation";
 import { useActiveHomeSection } from "@/hooks/use-active-home-section";
 import { Link } from "@/i18n/navigation";
@@ -27,6 +28,29 @@ export function Navbar() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function handleSectionClick(
+    event: React.MouseEvent<HTMLAnchorElement>,
+    section: HomeSection,
+  ) {
+    if (pathname !== "/") {
+      return;
+    }
+
+    const element = document.getElementById(section);
+    if (!element) {
+      return;
+    }
+
+    event.preventDefault();
+    element.scrollIntoView({ behavior: "smooth" });
+    window.history.pushState(
+      null,
+      "",
+      `${window.location.pathname}${window.location.search}#${section}`,
+    );
+    setActiveHash(`#${section}`);
+  }
+
   return (
     <header className="sticky top-4 z-40">
       <div className="site-container grid min-h-14 grid-cols-[auto_1fr_auto] items-stretch gap-1">
@@ -46,6 +70,7 @@ export function Navbar() {
             <Link
               key={item.key}
               href={item.href}
+              onClick={(event) => handleSectionClick(event, item.key)}
               className={cn(
                 "relative px-1 py-4 text-sm font-medium text-slate-300 transition hover:text-white",
                 isActiveSection(item.key) && "text-white",
