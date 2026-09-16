@@ -65,9 +65,9 @@ export function ExperienceTimeline() {
                 >
                   <div className="absolute left-[0.8rem] top-7 z-10 hidden h-3 w-3 rounded-full border border-primary bg-[#faf9f5] shadow-[0_0_0_6px_rgba(250,249,245,0.9)] md:block" />
 
-                  <div className="relative overflow-hidden rounded-md border border-[#e4e0d6] bg-white/78 p-4 pr-24 shadow-sm shadow-slate-950/[0.035] backdrop-blur transition-all duration-300 ease-out group-hover:border-[#9eb8ae] group-hover:bg-white/90 group-hover:shadow-lg group-hover:shadow-slate-950/[0.06] md:pr-28">
+                  <div className="relative overflow-hidden rounded-md border border-[#e4e0d6] bg-white/78 p-4 shadow-sm shadow-slate-950/[0.035] backdrop-blur transition-all duration-300 ease-out group-hover:border-[#9eb8ae] group-hover:bg-white/90 group-hover:shadow-lg group-hover:shadow-slate-950/[0.06] sm:pr-48">
                     <span className="absolute inset-y-0 left-0 w-1 origin-center scale-y-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-y-100" />
-                    <span className="absolute right-4 top-4 text-xs font-medium text-slate-500 transition-colors duration-300 ease-out group-hover:text-slate-700">
+                    <span className="mb-2 block text-xs font-medium text-slate-500 transition-colors duration-300 ease-out group-hover:text-slate-700 sm:absolute sm:right-4 sm:top-4 sm:mb-0">
                       {period}
                     </span>
                     <h3 className="text-lg font-semibold tracking-tight transition-colors group-hover:text-[#244f4a]">

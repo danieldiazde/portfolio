@@ -9,6 +9,7 @@ import { getSocial } from "@/content/socials";
 
 export function HeroSection() {
   const t = useTranslations("home");
+  const tNav = useTranslations("nav");
   const github = getSocial("GitHub");
   const linkedIn = getSocial("LinkedIn");
   const email = getSocial("Email");
@@ -53,13 +54,13 @@ export function HeroSection() {
                       rel={resume.external ? "noreferrer" : undefined}
                     >
                       <Download className="h-4 w-4" />
-                      Resume
+                      {tNav("resume")}
                     </a>
                   </Button>
                 ) : (
                   <Button variant="outline" size="sm" disabled>
                     <Download className="h-4 w-4" />
-                    Resume
+                    {tNav("resume")}
                   </Button>
                 )}
                 {github?.href ? (

@@ -10,56 +10,92 @@ export type ExperienceItem = {
 export const experienceItems: ExperienceItem[] = [
   {
     period: {
-      en: "Current",
-      es: "Actual",
-    },
-    title: {
-      en: "Data Science and Mathematics student",
-      es: "Estudiante de Ciencia de Datos y Matemáticas",
-    },
-    organization: {
-      en: "Tecnológico de Monterrey",
-      es: "Tecnológico de Monterrey",
-    },
-    description: {
-      en: "Studying Data Science and Mathematics at Tec de Monterrey (GPA 96.9/100, expected 2029). Focused on the intersection of ML systems and applied math — building things that ship rather than sitting in notebooks.",
-      es: "Estudiante de Ciencia de Datos y Matemáticas en el Tec de Monterrey (promedio 96.9/100, graduación esperada en 2029). Enfocado en la intersección entre sistemas de ML y matemática aplicada: construir cosas que lleguen a producción, no que se queden en notebooks.",
-    },
-  },
-  {
-    period: {
-      en: "June 2026 - Current",
-      es: "Junio 2026 - Actual",
+      en: "Jun 2026 - Present",
+      es: "Jun 2026 - Actual",
     },
     title: {
       en: "Product Analytics Intern → Junior Product Analyst",
       es: "Becario de Analítica de Producto → Analista de Producto Jr.",
     },
     organization: {
-      en: "Banco Plata — Investments",
-      es: "Banco Plata — Inversiones",
+      en: "Banco Plata · Investments · Part-time, remote",
+      es: "Banco Plata · Inversiones · Medio tiempo, remoto",
     },
     description: {
-      en: "Shipped a production dbt and Airflow pipeline that detects large investment withdrawals, attributes each to its destination bank from SPEI records, and routes severity-tiered alerts to Slack — rewritten to run incrementally, cutting alert volume from 300+ to 56 per quarter. Also built and shipped the XGBoost churn model that ranks at-risk accounts at 25× baseline in the top risk percentile.",
-      es: "Llevé a producción un pipeline de dbt y Airflow que detecta retiros grandes de inversión, atribuye cada uno a su banco destino a partir de registros SPEI y envía alertas por severidad a Slack — reescrito para correr de forma incremental, reduciendo el volumen de alertas de más de 300 a 56 por trimestre. También construí y puse en producción el modelo de churn en XGBoost que identifica cuentas en riesgo con 25× el baseline en el percentil superior.",
+      en: "Shipped a dbt and Airflow pipeline tracing large investment withdrawals to destination banks through SPEI records, with severity-tiered Slack alerts. Incremental models and retuned thresholds cut quarterly alert volume by 80% to 56 actionable cases. Deployed a Streamlit dashboard to Kubernetes across dev, stable, and production, with SSO for two stakeholder teams. Built a Snowflake churn pipeline with 43 features across 5.2M weekly user snapshots; XGBoost reached 25× lift in the top risk percentile on a three-month out-of-time holdout.",
+      es: "Llevé a producción un pipeline de dbt y Airflow que rastrea retiros grandes hasta el banco destino mediante registros SPEI y envía alertas por severidad a Slack. Los modelos incrementales y nuevos umbrales redujeron las alertas trimestrales un 80%, a 56 casos accionables. Desplegué un dashboard de Streamlit en Kubernetes en dev, stable y producción, con SSO para dos equipos. Construí un pipeline de churn en Snowflake con 43 variables sobre 5.2M de snapshots semanales; XGBoost logró un lift de 25× en el percentil de mayor riesgo en una evaluación temporal de tres meses.",
     },
   },
   {
     period: {
-      en: "May 2026 - Current",
-      es: "Mayo 2026 - Actual",
+      en: "May 2026 - Present",
+      es: "May 2026 - Actual",
     },
     title: {
       en: "Technology Coordinator",
       es: "Coordinador de Tecnología",
     },
     organization: {
-      en: "TEC Association for Computing Machinery (ACM)",
-      es: "TEC Association for Computing Machinery (ACM)",
+      en: "HackMTY 2026 · ACM Student Chapter",
+      es: "HackMTY 2026 · Capítulo Estudiantil ACM",
     },
     description: {
-      en: "Building the React Native + web platform that powers HackMTY 2026 — applications, check-in, team formation, and event scheduling for Latin America's largest student hackathon (900+ participants, 1,500+ applicants).",
-      es: "Construyendo la plataforma en React Native y web que impulsa HackMTY 2026: aplicaciones, check-in, formación de equipos y agenda del evento para el hackathon estudiantil más grande de América Latina (900+ participantes, 1,500+ postulantes).",
+      en: "Coordinate the technology team for HackMTY 2026, a student hackathon with 900+ participants. Work spans the React Native and web platform for applications, check-in, team formation, and event scheduling.",
+      es: "Coordino el equipo de tecnología de HackMTY 2026, un hackathon estudiantil con más de 900 participantes. El trabajo abarca la plataforma web y React Native para postulaciones, registro, formación de equipos y agenda.",
+    },
+  },
+  {
+    period: {
+      en: "2025 - Present",
+      es: "2025 - Actual",
+    },
+    title: {
+      en: "Competitive Programming Member",
+      es: "Miembro de equipo de programación competitiva",
+    },
+    organization: {
+      en: "TEC - RamCPP",
+      es: "TEC - RamCPP",
+    },
+    description: {
+      en: "Training weekly in algorithms, data structures, and contest problem solving through RamCPP, applying fast reasoning, precise implementation, and team coordination in ICPC-style sessions.",
+      es: "Entrenando semanalmente en algoritmos, estructuras de datos y resolución de problemas de competencia con RamCPP, aplicando razonamiento rápido, implementación precisa y coordinación en equipo en sesiones estilo ICPC.",
+    },
+  },
+  {
+    period: {
+      en: "February 2026 - Current",
+      es: "Febrero 2026 - Actual",
+    },
+    title: {
+      en: "Academic Mentor of Excellence",
+      es: "Mentor académico de excelencia",
+    },
+    organization: {
+      en: "MAE",
+      es: "MAE",
+    },
+    description: {
+      en: "Selected as MAE based on top academic standing, tutoring 50+ students per semester across foundational engineering courses including Multivariable and Vector Calculus, Linear Algebra, and Electromagnetism.",
+      es: "Seleccionado como MAE por alto desempeño académico, asesorando a más de 50 estudiantes por semestre en materias fundamentales de ingeniería, incluyendo Cálculo Multivariable y Vectorial, Álgebra Lineal y Electromagnetismo.",
+    },
+  },
+  {
+    period: {
+      en: "2019 - 2025",
+      es: "2019 - 2025",
+    },
+    title: {
+      en: "Mathematics Olympiads Competitor",
+      es: "Competidor en Olimpiadas de Matemáticas",
+    },
+    organization: {
+      en: "ONMAPS, OMMEB, Frederick Gauss, Alexander Grothendieck",
+      es: "ONMAPS, OMMEB, Frederick Gauss, Alexander Grothendieck",
+    },
+    description: {
+      en: "Competing at the national level in Mexican mathematics olympiads — 3× National Top-3 medalist (2nd Frederick Gauss, 3rd ONMAPS, 2nd Alexander Grothendieck). Developed the proof-based reasoning and problem-decomposition habits that still drive how I approach systems work.",
+      es: "Compitiendo a nivel nacional en olimpiadas mexicanas de matemáticas: 3 veces medallista nacional Top 3 (2.º en Frederick Gauss, 3.º en ONMAPS, 2.º en Alexander Grothendieck). Desarrollé el razonamiento basado en demostraciones y los hábitos de descomposición de problemas que todavía guían cómo abordo el trabajo en sistemas.",
     },
   },
 ];

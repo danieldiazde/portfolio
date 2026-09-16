@@ -27,7 +27,7 @@ pnpm build
 ## Development Commands
 
 - `pnpm dev` starts the local development server.
-- `pnpm lint` runs Next.js linting.
+- `pnpm lint` runs ESLint.
 - `pnpm typecheck` runs TypeScript without emitting files.
 - `pnpm build` creates a production build.
 - `pnpm format` checks formatting with Prettier.
@@ -41,6 +41,7 @@ from this folder instead of hardcoding portfolio data.
 - `src/content/socials.ts` controls GitHub, LinkedIn, email, and social helpers.
 - `src/content/projects.ts` controls homepage project cards and project links.
 - `src/content/experience.ts` controls the experience timeline.
+- `src/content/education.ts` controls the compact bilingual college section.
 - `src/content/resumes.ts` controls resume cards and PDF availability.
 
 Shared navigation lives in `src/config/navigation.ts`. Add or remove homepage
@@ -48,47 +49,28 @@ sections there so the navbar, mobile nav, and footer stay aligned.
 
 ## Editing Projects
 
-Edit `src/content/projects.ts`. Featured project cards are generated from that
-file and link to `liveUrl` when present, otherwise `githubUrl`.
+Edit `src/content/projects.ts`. Project cards are generated from that
+file and open a detail drawer. Repository and demo links appear separately.
 
-To add a project, add one object to `projects`. Set `featured: true` if it
-should appear before non-featured work. Use `liveUrl` only when there is a
+To add a project, add one object to `projects` and its slug to `showcaseOrder`.
+Use `liveUrl` only when there is a
 public site; use `githubUrl` for the repository.
 
 ### Project Image Ratios
 
-Project drawer images are rendered with `object-cover`, so images fill their
-panel and crop when their aspect ratio does not match the panel. Export images
-with padding around the important content so small crops hit the background,
-not the UI, code, or text.
+Project cards retain the original production visuals. Screenshots appear in the
+project drawer at their natural aspect ratios, using the `width` and `height`
+metadata in `src/content/projects.ts`. Landscape images use one or two columns;
+portrait app screenshots use three equal columns on desktop and stack on mobile.
 
-Place project images in `public/images/projects/` and reference them without
-`public`, for example:
-
-```ts
-src: "/images/projects/irongrad-demo.png";
-```
-
-Recommended source ratios for the current drawer layouts:
-
-- `imageLayout: "one"`: use a wide image around `2.8:1`.
-  Good export sizes: `1800x640`, `1600x570`, or `1400x500`.
-- `imageLayout: "two"`: first image around `1.6:1`, second image around `1.2:1`.
-  Good export sizes: `1600x1000` for the first and `1200x1000` for the second.
-- `imageLayout: "three"`: first image around `1.6:1`; second and third images
-  around `2.4:1` to `2.6:1`.
-  Good export sizes: `1600x1000` for the first and `1400x560` for the stacked
-  images.
-
-For screenshots, the safest workflow is to place the raw screenshot inside a
-larger designed canvas with a neutral background and margin. Keep the main
-subject centered; the drawer is responsive, so mobile and desktop can crop the
-same image differently.
+Place real project images in `public/images/projects/`, reference their public
+path, and record their pixel dimensions. Each image opens at full resolution.
 
 ## Adding Resumes
 
-Set `NEXT_PUBLIC_RESUME_URL` to the public resume URL. If it is not set, resume
-download buttons are hidden and the resume section renders as unavailable.
+The resume button links directly to `public/resumes/daniel-diaz-de-leon.pdf`.
+Replace that file when updating the resume. Both locales use the English PDF.
+The old `NEXT_PUBLIC_RESUME_URL` setting is no longer used.
 
 ## Editing Experience
 
@@ -104,14 +86,14 @@ NEXT_PUBLIC_VERCEL_ANALYTICS=true
 NEXT_PUBLIC_GITHUB_USERNAME=danieldiazde
 NEXT_PUBLIC_LINKEDIN_URL=
 NEXT_PUBLIC_EMAIL=
-NEXT_PUBLIC_RESUME_URL=
 ```
 
 Use `NEXT_PUBLIC_GITHUB_USERNAME`, `NEXT_PUBLIC_LINKEDIN_URL`,
-`NEXT_PUBLIC_EMAIL`, and `NEXT_PUBLIC_RESUME_URL` to update public
+`NEXT_PUBLIC_EMAIL` to update public
 profile/contact links without changing component code.
 
-`NEXT_PUBLIC_SITE_URL` should be the canonical deployed origin. On the first
+`NEXT_PUBLIC_SITE_URL` should be the canonical deployed origin. If unset, it
+defaults to `https://danieldiazdeleon.vercel.app`. On the first
 Vercel deploy, use the Vercel-generated production URL if you do not have a
 custom domain yet. If a custom domain is added later, update this value and
 redeploy so metadata, sitemap, and robots output use the final domain.
@@ -122,7 +104,12 @@ Import the GitHub repository into Vercel, keep the default Next.js settings, and
 add environment variables if needed. No database, custom domain, or server setup
 is required.
 
-## Future Improvements
+## Project Visual Sources
 
-- Add or link a final resume when ready.
-- Add exact email and LinkedIn links when ready.
+See `docs/portfolio-assets.md` for asset provenance and screenshot reproduction.
+
+## Writing
+
+The homepage Writing section, `/[locale]/writing` index, and article pages
+are restored from production baseline `70e5dc0`. Edit bilingual MDX articles
+in `src/content/writing/<slug>/en.mdx` and `es.mdx`.

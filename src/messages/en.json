@@ -3,10 +3,11 @@
     "home": "Home",
     "experience": "Experience",
     "projects": "Projects",
-    "awards": "Honors & Activities",
+    "writing": "Writing",
     "resume": "Resume",
     "contact": "Contact",
-    "menu": "Menu"
+    "menu": "Menu",
+    "education": "Education"
   },
   "common": {
     "viewProjects": "View Projects",
@@ -23,12 +24,13 @@
   },
   "home": {
     "heroGreeting": "Hi, I'm",
-    "heroDescription": "I'm a Data Science and Math student building AI systems, developer tools, and polished software products.",
-    "headline": "Builder, Data Science and Math student, and aspiring AI engineer.",
-    "subheadline": "Data Science and Math student at Tecnológico de Monterrey building AI systems, developer tools, and technically ambitious software.",
+    "heroDescription": "I'm a Data Science and Math student at TEC de Monterrey and a Junior Product Analyst at Banco Plata.",
+    "headline": "Software engineering, ML systems, and applied mathematics.",
+    "subheadline": "Data Science and Math student at Tecnológico de Monterrey building useful products and reliable systems.",
     "focusTitle": "Technical focus areas",
     "featuredTitle": "Projects",
     "experienceTitle": "Experience",
+    "writingTitle": "Writing",
     "resumeTitle": "Resume focus areas",
     "contactTitle": "Open to internships, research opportunities, and technical collaborations."
   },
@@ -44,12 +46,10 @@
     "robotics": "Robotics / Embedded",
     "ctaSite": "Site",
     "ctaGithub": "GitHub",
-    "details": "Details",
     "expandLabel": "Expand {title}",
     "showPrevious": "Show previous project",
     "showNext": "Show next project",
     "techStack": "Tech stack",
-    "highlights": "Highlights",
     "imagesComingSoon": "Project visuals coming soon",
     "dialogLabel": "Project details: {title}"
   },
@@ -63,17 +63,25 @@
     "title": "Experience",
     "description": "Education, project work, hackathons, research direction, and leadership."
   },
-  "awards": {
-    "title": "Honors & Activities",
-    "description": "Competitions, honors, and recognitions.",
-    "showPrevious": "Show previous item",
-    "showNext": "Show next item",
-    "expandLabel": "Expand {title}",
-    "dialogLabel": "Honor details: {title}"
+  "writing": {
+    "title": "Writing",
+    "backHome": "Back home",
+    "description": "A record of what I’m learning as I build projects, study technical systems, and develop my engineering judgment.",
+    "subtitle": "Ideas, lessons, and opinions from my building journey.",
+    "view": "View writing",
+    "viewAll": "View writings",
+    "showPrevious": "Show previous writing item",
+    "showNext": "Show next writing item",
+    "statusDraft": "Draft",
+    "statusPlanned": "Coming soon",
+    "statusPublished": "Published",
+    "readingTime": "{minutes} min read",
+    "empty": "No posts yet — check back soon.",
+    "draftBanner": "This post is a working draft."
   },
   "resume": {
     "title": "Resume",
-    "description": "Two focused resume versions for AI/ML and software opportunities.",
+    "description": "Experience and projects in software engineering, ML systems, and product analytics. English PDF.",
     "downloadAria": "Download {title}"
   },
   "contact": {

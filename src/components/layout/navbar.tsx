@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { HomeSection } from "@/config/navigation";
 import { primaryNavItems } from "@/config/navigation";
 import { useActiveHomeSection } from "@/hooks/use-active-home-section";
 import { Link } from "@/i18n/navigation";
@@ -11,45 +10,8 @@ import { MobileNav } from "./mobile-nav";
 
 export function Navbar() {
   const t = useTranslations("nav");
-  const { isActiveSection, pathname, setActiveHash } = useActiveHomeSection();
-
-  function handleHomeClick(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (pathname !== "/") {
-      return;
-    }
-
-    event.preventDefault();
-    window.history.pushState(
-      null,
-      "",
-      window.location.pathname + window.location.search,
-    );
-    setActiveHash("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function handleSectionClick(
-    event: React.MouseEvent<HTMLAnchorElement>,
-    section: HomeSection,
-  ) {
-    if (pathname !== "/") {
-      return;
-    }
-
-    const element = document.getElementById(section);
-    if (!element) {
-      return;
-    }
-
-    event.preventDefault();
-    element.scrollIntoView({ behavior: "smooth" });
-    window.history.pushState(
-      null,
-      "",
-      `${window.location.pathname}${window.location.search}#${section}`,
-    );
-    setActiveHash(`#${section}`);
-  }
+  const navigation = useActiveHomeSection();
+  const { isActiveSection, handleHomeClick, handleSectionClick } = navigation;
 
   return (
     <header className="sticky top-4 z-40">
@@ -72,14 +34,14 @@ export function Navbar() {
               href={item.href}
               onClick={(event) => handleSectionClick(event, item.key)}
               className={cn(
-                "relative px-1 py-4 text-sm font-medium text-slate-300 transition hover:text-white",
+                "relative px-1 py-4 text-sm font-medium text-slate-300 transition-colors duration-150 motion-reduce:transition-none hover:text-white",
                 isActiveSection(item.key) && "text-white",
               )}
             >
               {t(item.key)}
               <span
                 className={cn(
-                  "absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-white transition-transform duration-200 ease-out",
+                  "absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-white transition-transform duration-200 ease-out motion-reduce:transition-none",
                   isActiveSection(item.key) && "scale-x-100",
                 )}
               />
@@ -91,7 +53,7 @@ export function Navbar() {
         </div>
         <div className="flex items-stretch justify-end gap-1 lg:hidden">
           <LanguageToggle />
-          <MobileNav />
+          <MobileNav navigation={navigation} />
         </div>
       </div>
     </header>

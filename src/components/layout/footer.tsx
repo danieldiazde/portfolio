@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { primaryNavItems } from "@/config/navigation";
@@ -8,6 +8,7 @@ import { getSocial, getVisibleSocials } from "@/content/socials";
 
 export async function Footer() {
   const locale = (await getLocale()) as "en" | "es";
+  const t = await getTranslations("nav");
   const visibleSocials = getVisibleSocials();
   const linkedIn = getSocial("LinkedIn");
   const resume = resumes[0];
@@ -26,8 +27,7 @@ export async function Footer() {
                 href={item.href}
                 className="w-fit text-4xl font-semibold tracking-tight text-white transition-colors hover:text-[#9eb8ae] sm:text-5xl"
               >
-                {item.key[0].toUpperCase()}
-                {item.key.slice(1)}
+                {t(item.key)}
               </Link>
             ))}
           </nav>

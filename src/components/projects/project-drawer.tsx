@@ -6,12 +6,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { getProjectGradient } from "@/components/projects/project-visuals";
-import {
-  PROJECT_TECH_STACK_LIMIT,
-  type Project,
-  type ProjectImage,
-} from "@/content/projects";
+import { PROJECT_TECH_STACK_LIMIT, type Project } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 import { pick } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -36,83 +31,6 @@ const visualMotion = {
   transition: { duration: 0.45, delay: 0.12, ease: "easeOut" },
 } as const;
 
-function getInitials(title: string) {
-  return title
-    .split(" ")
-    .map((word) => word[0])
-    .filter(Boolean)
-    .join("")
-    .slice(0, 2);
-}
-
-function ProjectImagePanel({
-  image,
-  project,
-  title,
-  locale,
-  delay,
-  className,
-  featured = false,
-}: {
-  image: ProjectImage;
-  project: Project;
-  title: string;
-  locale: Locale;
-  delay: number;
-  className?: string;
-  featured?: boolean;
-}) {
-  const label = pick(image.label, locale);
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      {...visualMotion}
-      transition={{ duration: 0.45, delay, ease: "easeOut" }}
-      className={cn(
-        "relative min-h-[145px] overflow-hidden rounded-lg bg-gradient-to-br shadow-lg shadow-slate-950/[0.08]",
-        featured ? "min-h-[300px]" : "min-h-[145px]",
-        getProjectGradient(project.image),
-        className,
-      )}
-    >
-      {image.src ? (
-        <Image
-          src={image.src}
-          alt=""
-          fill
-          sizes="(min-width: 1280px) 50vw, 88vw"
-          className="object-cover"
-        />
-      ) : (
-        <>
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.07)_1px,transparent_1px)] bg-[size:34px_34px] opacity-60" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_20%,rgba(255,255,255,0.18),transparent_34%),radial-gradient(circle_at_72%_82%,rgba(200,194,179,0.26),transparent_42%)]" />
-          {featured ? (
-            <div className="absolute inset-x-8 top-1/2 flex -translate-y-1/2 justify-center">
-              <div className="flex h-36 w-36 items-center justify-center rounded-[2rem] border border-white/20 bg-white/10 text-5xl font-semibold text-white shadow-[0_24px_80px_rgba(0,0,0,0.24)] backdrop-blur-sm">
-                {getInitials(title)}
-              </div>
-            </div>
-          ) : null}
-        </>
-      )}
-      {!image.src ? (
-        <div className="absolute bottom-7 left-7 right-7">
-          <p className="max-w-md break-words text-2xl font-semibold tracking-tight text-white">
-            {featured ? title : label}
-          </p>
-          {featured ? (
-            <p className="mt-2 max-w-md break-words text-sm font-medium text-white/72">
-              {label}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </motion.div>
-  );
-}
-
 function ProjectImageLayout({
   project,
   title,
@@ -122,76 +40,64 @@ function ProjectImageLayout({
   title: string;
   locale: Locale;
 }) {
-  const [firstImage, secondImage, thirdImage] = project.images;
-
-  if (project.imageLayout === "one") {
-    return (
-      <div className="mt-12 min-w-0 pb-8">
-        <ProjectImagePanel
-          image={firstImage}
-          project={project}
-          title={title}
-          locale={locale}
-          delay={0.12}
-          featured
-          className="min-h-[380px]"
-        />
-      </div>
-    );
-  }
-
-  if (project.imageLayout === "two") {
-    return (
-      <div className="mt-12 grid min-w-0 gap-5 pb-8 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <ProjectImagePanel
-          image={firstImage}
-          project={project}
-          title={title}
-          locale={locale}
-          delay={0.12}
-          featured
-          className="min-h-[380px]"
-        />
-        <ProjectImagePanel
-          image={secondImage}
-          project={project}
-          title={title}
-          locale={locale}
-          delay={0.18}
-          className="min-h-[380px]"
-        />
-      </div>
-    );
-  }
+  const portraitImages = project.images.every(
+    (image) => image.width && image.height && image.height > image.width,
+  );
 
   return (
-    <div className="mt-12 grid min-w-0 gap-5 pb-8 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <ProjectImagePanel
-        image={firstImage}
-        project={project}
-        title={title}
-        locale={locale}
-        delay={0.12}
-        featured
-        className="min-h-[380px]"
-      />
-      <div className="grid min-w-0 gap-5">
-        <ProjectImagePanel
-          image={secondImage}
-          project={project}
-          title={title}
-          locale={locale}
-          delay={0.18}
-        />
-        <ProjectImagePanel
-          image={thirdImage}
-          project={project}
-          title={title}
-          locale={locale}
-          delay={0.24}
-          className="bg-gradient-to-br from-[#fff5ef] via-white to-[#e4efed]"
-        />
-      </div>
+    <div
+      className={cn(
+        "mt-12 grid min-w-0 items-start gap-6 pb-8",
+        portraitImages
+          ? "sm:grid-cols-3"
+          : project.images.length > 1
+            ? "xl:grid-cols-2"
+            : "",
+      )}
+    >
+      {project.images.map((image, index) => (
+        <motion.div
+          key={image.id}
+          {...visualMotion}
+          transition={{
+            duration: 0.45,
+            delay: 0.12 + index * 0.06,
+            ease: "easeOut",
+          }}
+          className={cn(
+            "min-w-0",
+            portraitImages && "mx-auto w-full max-w-[280px]",
+          )}
+        >
+          {image.src ? (
+            <a
+              href={image.src}
+              target="_blank"
+              rel="noreferrer"
+              className="block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <Image
+                src={image.src}
+                alt={pick(image.label, locale)}
+                width={image.width}
+                height={image.height}
+                sizes={
+                  portraitImages
+                    ? "280px"
+                    : project.images.length > 1
+                      ? "(min-width: 1280px) 520px, 88vw"
+                      : "(min-width: 1280px) 1068px, 88vw"
+                }
+                className="block h-auto w-full"
+              />
+            </a>
+          ) : (
+            <p>
+              {title}: {pick(image.label, locale)}
+            </p>
+          )}
+        </motion.div>
+      ))}
     </div>
   );
 }
@@ -210,8 +116,6 @@ export function ProjectDrawer({
   const shortDescription = project
     ? pick(project.shortDescription, locale)
     : "";
-  const highlights =
-    project?.highlights?.map((highlight) => pick(highlight, locale)) ?? [];
 
   useEffect(() => {
     if (!project) {
@@ -251,7 +155,7 @@ export function ProjectDrawer({
             aria-label={t("dialogLabel", { title })}
             {...sheetMotion}
             style={{ width: "min(88vw, 1180px)" }}
-            className="no-scrollbar absolute bottom-0 left-0 right-0 mx-auto max-h-[86vh] overflow-y-auto overflow-x-hidden rounded-t-[1.75rem] bg-white shadow-2xl shadow-slate-950/25"
+            className="absolute bottom-0 left-0 right-0 mx-auto max-h-[86vh] overflow-y-auto overflow-x-hidden rounded-t-[1.75rem] bg-white shadow-2xl shadow-slate-950/25"
           >
             <div className="relative px-6 py-10 sm:px-12 sm:py-12 lg:px-14">
               <button
@@ -321,30 +225,6 @@ export function ProjectDrawer({
                   </ul>
                 </div>
               </div>
-
-              {highlights.length > 0 ? (
-                <div className="mt-12 border-t border-border pt-8">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    {t("highlights")}
-                  </p>
-                  <ul className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
-                    {highlights.map((highlight) => (
-                      <li
-                        key={highlight}
-                        className="flex min-w-0 items-start gap-3"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="mt-[0.6875rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#244f4a]/45"
-                        />
-                        <p className="min-w-0 break-words text-[0.9375rem] leading-7 text-slate-600">
-                          {highlight}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
 
               <ProjectImageLayout
                 project={project}

@@ -69,6 +69,15 @@ body {
   border-bottom-left-radius: 1.4rem;
 }
 
+.article-content > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.08em 0.14em -0.08em 0;
+  color: #244f4a;
+  font-size: 3.55rem;
+  font-weight: 650;
+  line-height: 0.72;
+}
+
 .technical-grid {
   background-image:
     linear-gradient(rgba(15, 23, 42, 0.028) 1px, transparent 1px),
@@ -81,37 +90,25 @@ body {
   text-wrap: balance;
 }
 
-/* Card carousel track. Steps by one card width per index, then snaps to the
-   true end offset on the last step so the final card sits flush right. */
-.showcase-track {
-  transform: translateX(calc(var(--showcase-index) * -100%));
+.project-showcase-track {
+  transform: translateX(calc(var(--project-index) * (-100% - 1.25rem)));
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.showcase-track[data-align="end"] {
-  transform: translateX(calc(var(--showcase-end-offset) * -1));
+.project-showcase-track[data-align="end"] {
+  transform: translateX(calc(var(--project-end-offset) * -1));
 }
 
 @media (min-width: 640px) {
-  .showcase-track {
-    transform: translateX(calc(var(--showcase-index) * (-50% - 0.625rem)));
+  .project-showcase-track {
+    transform: translateX(calc(var(--project-index) * (-50% - 0.625rem)));
   }
 }
 
 @media (min-width: 1024px) {
-  .showcase-track {
+  .project-showcase-track {
     transform: translateX(
-      calc(var(--showcase-index) * (calc((100% - 3.75rem) / -3.5) - 1.25rem))
+      calc(var(--project-index) * (calc((100% - 3.75rem) / -3.5) - 1.25rem))
     );
   }
-}
-
-/* Keep an element scrollable while hiding its scrollbar. */
-.no-scrollbar {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
 }

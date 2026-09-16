@@ -8,20 +8,18 @@ export type ResumeItem = {
   description: Localized<string>;
 };
 
-const resumeUrl = process.env.NEXT_PUBLIC_RESUME_URL;
-
 export const resumes: ResumeItem[] = [
   {
-    href: resumeUrl ?? "/resumes/resume.pdf",
-    external: Boolean(resumeUrl),
-    available: Boolean(resumeUrl),
+    href: "/resumes/daniel-diaz-de-leon.pdf",
+    external: false,
+    available: true,
     title: {
       en: "Resume",
       es: "CV",
     },
     description: {
-      en: "Important info",
-      es: "Información importante",
+      en: "Software engineering, ML systems, and product analytics. English PDF.",
+      es: "Ingeniería de software, sistemas de ML y analítica de producto. PDF en inglés.",
     },
   },
 ];

@@ -1,4 +1,9 @@
-export const homeSections = ["experience", "projects", "awards"] as const;
+export const homeSections = [
+  "education",
+  "experience",
+  "projects",
+  "writing",
+] as const;
 
 export type HomeSection = (typeof homeSections)[number];
 

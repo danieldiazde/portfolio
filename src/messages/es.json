@@ -3,10 +3,11 @@
     "home": "Inicio",
     "experience": "Experiencia",
     "projects": "Proyectos",
-    "awards": "Honores y Actividades",
+    "writing": "Escritos",
     "resume": "CV",
     "contact": "Contacto",
-    "menu": "Menú"
+    "menu": "Menú",
+    "education": "Educación"
   },
   "common": {
     "viewProjects": "Ver proyectos",
@@ -22,13 +23,14 @@
     "liveDemo": "Demo"
   },
   "home": {
-    "heroGreeting": "Hi, soy",
-    "heroDescription": "Soy estudiante de Ciencia de Datos y Matemáticas construyendo sistemas de IA, herramientas y software.",
-    "headline": "Builder, estudiante de Ciencia de Datos y Matemáticas y aspirante a ingeniero de IA.",
-    "subheadline": "Estudiante de Ciencia de Datos y Matemáticas en Tecnológico de Monterrey construyendo sistemas de IA, herramientas para desarrolladores y software técnicamente ambicioso.",
+    "heroGreeting": "Hola, soy",
+    "heroDescription": "Soy estudiante de Ciencia de Datos y Matemáticas en el TEC de Monterrey y Analista de Producto Jr. en Banco Plata.",
+    "headline": "Ingeniería de software, sistemas de ML y matemáticas aplicadas.",
+    "subheadline": "Estudiante de Ciencia de Datos y Matemáticas en el Tecnológico de Monterrey que desarrolla productos útiles y sistemas confiables.",
     "focusTitle": "Áreas de enfoque técnico",
     "featuredTitle": "Proyectos",
     "experienceTitle": "Experiencia",
+    "writingTitle": "Escritos",
     "resumeTitle": "Enfoques de CV",
     "contactTitle": "Abierto a prácticas, oportunidades de investigación y colaboraciones técnicas."
   },
@@ -44,12 +46,10 @@
     "robotics": "Robótica / Embebidos",
     "ctaSite": "Sitio",
     "ctaGithub": "GitHub",
-    "details": "Detalles",
     "expandLabel": "Expandir {title}",
     "showPrevious": "Mostrar proyecto anterior",
     "showNext": "Mostrar siguiente proyecto",
     "techStack": "Stack técnico",
-    "highlights": "Destacados",
     "imagesComingSoon": "Imágenes del proyecto próximamente",
     "dialogLabel": "Detalles del proyecto: {title}"
   },
@@ -63,17 +63,25 @@
     "title": "Experiencia",
     "description": "Educación, proyectos, hackathons, dirección de investigación y liderazgo."
   },
-  "awards": {
-    "title": "Honores y Actividades",
-    "description": "Competencias, honores y reconocimientos.",
-    "showPrevious": "Mostrar elemento anterior",
-    "showNext": "Mostrar siguiente elemento",
-    "expandLabel": "Expandir {title}",
-    "dialogLabel": "Detalles del reconocimiento: {title}"
+  "writing": {
+    "title": "Escritos",
+    "backHome": "Volver al inicio",
+    "description": "Un registro de lo que aprendo mientras construyo proyectos, estudio sistemas técnicos y desarrollo mi criterio como ingeniero.",
+    "subtitle": "Ideas, lecciones y opiniones de mi camino construyendo.",
+    "view": "Ver escrito",
+    "viewAll": "Ver escritos",
+    "showPrevious": "Mostrar entrada anterior",
+    "showNext": "Mostrar siguiente entrada",
+    "statusDraft": "Borrador",
+    "statusPlanned": "Próximamente",
+    "statusPublished": "Publicado",
+    "readingTime": "{minutes} min de lectura",
+    "empty": "Aún no hay publicaciones — vuelve pronto.",
+    "draftBanner": "Esta entrada es un borrador en proceso."
   },
   "resume": {
     "title": "CV",
-    "description": "Dos versiones enfocadas del CV para oportunidades de IA/ML y software.",
+    "description": "Experiencia y proyectos de ingeniería de software, sistemas de ML y analítica de producto. PDF en inglés.",
     "downloadAria": "Descargar {title}"
   },
   "contact": {

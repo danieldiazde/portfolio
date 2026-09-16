@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/config";
-import { getDisplayName } from "@/content/site";
+import { getDisplayName, site } from "@/content/site";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = site.url;
 
 export function absoluteUrl(path = "") {
   return `${siteUrl}${path}`;
