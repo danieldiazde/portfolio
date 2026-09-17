@@ -68,9 +68,9 @@ path, and record their pixel dimensions. Each image opens at full resolution.
 
 ## Adding Resumes
 
-The resume button links directly to `public/resumes/daniel-diaz-de-leon.pdf`.
-Replace that file when updating the resume. Both locales use the English PDF.
-The old `NEXT_PUBLIC_RESUME_URL` setting is no longer used.
+Resume links in both locales open the original Google Drive folder. Update the
+files in that folder to publish a new resume, or set `NEXT_PUBLIC_RESUME_URL` to
+change the destination. The checked-in PDF is not the resume button destination.
 
 ## Editing Experience
 
@@ -86,11 +86,13 @@ NEXT_PUBLIC_VERCEL_ANALYTICS=true
 NEXT_PUBLIC_GITHUB_USERNAME=danieldiazde
 NEXT_PUBLIC_LINKEDIN_URL=
 NEXT_PUBLIC_EMAIL=
+NEXT_PUBLIC_RESUME_URL=
 ```
 
 Use `NEXT_PUBLIC_GITHUB_USERNAME`, `NEXT_PUBLIC_LINKEDIN_URL`,
-`NEXT_PUBLIC_EMAIL` to update public
-profile/contact links without changing component code.
+`NEXT_PUBLIC_EMAIL`, and `NEXT_PUBLIC_RESUME_URL` to update public
+profile/contact links without changing component code. Email and resume links
+default to the original public email address and Google Drive folder when unset.
 
 `NEXT_PUBLIC_SITE_URL` should be the canonical deployed origin. If unset, it
 defaults to `https://danieldiazdeleon.vercel.app`. On the first

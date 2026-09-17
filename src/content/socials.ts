@@ -10,7 +10,7 @@ export type SocialLink = {
 
 export type VisibleSocialLink = SocialLink & { href: string };
 
-const email = process.env.NEXT_PUBLIC_EMAIL;
+const email = process.env.NEXT_PUBLIC_EMAIL || "daniel.diaz.deleon@outlook.com";
 const linkedInUrl =
   process.env.NEXT_PUBLIC_LINKEDIN_URL ||
   "https://www.linkedin.com/in/danieldiazdeleonmorales/";
