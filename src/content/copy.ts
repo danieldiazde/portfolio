@@ -10,9 +10,9 @@ export const copy = {
     close: "Close",
   },
   home: {
-    heroGreeting: "Hi, I'm",
+    heroName: "Daniel Díaz de León",
     heroDescription:
-      "I'm a Data Science and Math student at Tec de Monterrey, building quantitative and systems software. Incoming Software Engineering Intern at Duolingo.",
+      "Data Science and Mathematics student at Tec de Monterrey, building quantitative and systems software. Incoming Software Engineering Intern at Duolingo.",
   },
   projects: {
     title: "Projects",

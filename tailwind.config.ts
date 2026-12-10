@@ -35,16 +35,22 @@ const config: Config = {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        sand: "#f0eee6",
+        line: "#e8e5dc",
+        ink: "#141413",
+        teal: {
+          DEFAULT: "#2f6f68",
+          dark: "#244f4a",
+          soft: "#9eb8ae",
+        },
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
       },
-      boxShadow: {
-        soft: "0 16px 40px rgba(15, 23, 42, 0.055)",
-      },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
       },
     },
   },

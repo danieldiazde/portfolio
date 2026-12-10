@@ -22,7 +22,7 @@ export function MobileNav({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="icon" className="lg:hidden">
+        <Button variant="outline" size="icon" className="h-10 w-10 lg:hidden">
           <Menu className="h-5 w-5" />
           <span className="sr-only">{t("menu")}</span>
         </Button>
@@ -38,8 +38,8 @@ export function MobileNav({
                 handleSectionClick(event, item.key);
               }}
               className={cn(
-                "rounded-md px-3 py-2 text-base font-medium text-muted-foreground hover:bg-[#e8e5dc] hover:text-foreground",
-                isActiveSection(item.key) && "bg-[#e8e5dc] text-primary",
+                "rounded-lg px-3 py-2 text-base text-muted-foreground hover:bg-sand hover:text-foreground",
+                isActiveSection(item.key) && "bg-sand text-foreground",
               )}
             >
               {t(item.key)}

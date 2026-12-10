@@ -76,12 +76,12 @@ function SheetContent({
     <div className="fixed inset-0 z-50 lg:hidden">
       <button
         aria-label="Close menu"
-        className="absolute inset-0 bg-slate-950/30"
+        className="absolute inset-0 bg-ink/20"
         onClick={() => setOpen(false)}
       />
       <aside
         className={cn(
-          "absolute right-0 top-0 h-full w-[min(88vw,22rem)] border-l bg-background p-6 shadow-soft",
+          "absolute right-0 top-0 h-full w-[min(88vw,22rem)] border-l bg-background p-6",
           className,
         )}
       >

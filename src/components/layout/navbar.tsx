@@ -13,43 +13,31 @@ export function Navbar() {
   const { isActiveSection, handleHomeClick, handleSectionClick } = navigation;
 
   return (
-    <header className="sticky top-4 z-40">
-      <div className="site-container grid min-h-14 grid-cols-[auto_1fr_auto] items-stretch gap-1">
+    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
+      <div className="site-container flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
           onClick={handleHomeClick}
-          className="inline-flex flex-col justify-center rounded-md border border-slate-800/70 bg-slate-900/85 px-3 text-sm font-semibold leading-none text-white shadow-xl shadow-slate-950/15 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-slate-900/95"
+          className="font-serif text-xl tracking-tight text-foreground"
         >
-          <span>Daniel</span>
-          <span>Portfolio</span>
+          Daniel Díaz de León
         </Link>
-        <nav
-          className="hidden items-center justify-center gap-8 rounded-md border border-slate-800/70 bg-slate-900/85 px-8 shadow-xl shadow-slate-950/15 ring-1 ring-white/10 backdrop-blur-md lg:flex"
-          aria-label="Primary"
-        >
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {primaryNavItems.map((item) => (
             <Link
               key={item.key}
               href={item.href}
               onClick={(event) => handleSectionClick(event, item.key)}
               className={cn(
-                "relative px-1 py-4 text-sm font-medium text-slate-300 transition-colors duration-150 motion-reduce:transition-none hover:text-white",
-                isActiveSection(item.key) && "text-white",
+                "rounded-lg border border-line px-4 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:bg-sand hover:text-foreground",
+                isActiveSection(item.key) && "bg-sand text-foreground",
               )}
             >
               {t(item.key)}
-              <span
-                className={cn(
-                  "absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-white transition-transform duration-200 ease-out motion-reduce:transition-none",
-                  isActiveSection(item.key) && "scale-x-100",
-                )}
-              />
             </Link>
           ))}
         </nav>
-        <div className="flex items-stretch justify-end gap-1 lg:hidden">
-          <MobileNav navigation={navigation} />
-        </div>
+        <MobileNav navigation={navigation} />
       </div>
     </header>
   );

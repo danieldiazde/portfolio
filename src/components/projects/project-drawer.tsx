@@ -70,7 +70,7 @@ function ProjectImageLayout({
               href={image.src}
               target="_blank"
               rel="noreferrer"
-              className="block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              className="block overflow-hidden rounded-lg border border-line bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             >
               <Image
                 src={image.src}
@@ -140,7 +140,7 @@ export function ProjectDrawer({
             aria-label={tCommon("close")}
             onClick={onClose}
             {...backdropMotion}
-            className="absolute inset-0 cursor-default bg-slate-950/35 backdrop-blur-[2px]"
+            className="absolute inset-0 cursor-default bg-ink/25"
           />
           <motion.div
             role="dialog"
@@ -148,33 +148,30 @@ export function ProjectDrawer({
             aria-label={t("dialogLabel", { title })}
             {...sheetMotion}
             style={{ width: "min(88vw, 1180px)" }}
-            className="absolute bottom-0 left-0 right-0 mx-auto max-h-[86vh] overflow-y-auto overflow-x-hidden rounded-t-[1.75rem] bg-white shadow-2xl shadow-slate-950/25"
+            className="absolute bottom-0 left-0 right-0 mx-auto max-h-[86vh] overflow-y-auto overflow-x-hidden rounded-t-2xl border border-b-0 border-line bg-background"
           >
             <div className="relative px-6 py-10 sm:px-12 sm:py-12 lg:px-14">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={tCommon("close")}
-                className="absolute right-5 top-5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#d7d2c6] bg-[#f3f1ea] text-[#244f4a] transition-colors duration-200 ease-out hover:bg-[#e8e5dc] hover:text-[#1b3d39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:right-7 sm:top-7"
+                className="absolute right-5 top-5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-foreground transition-colors duration-200 ease-out hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:right-7 sm:top-7"
               >
                 <X className="h-5 w-5" />
               </button>
 
               <div className="grid min-w-0 gap-10 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] xl:gap-14">
                 <div className="min-w-0 pt-6 pr-12 sm:pt-8 sm:pr-16 xl:pr-0">
-                  <h2 className="max-w-2xl break-words text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+                  <h2 className="max-w-2xl break-words font-serif text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
                     {title}
                   </h2>
-                  <p className="mt-5 max-w-2xl break-words text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+                  <p className="mt-5 max-w-2xl break-words text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
                     {shortDescription}
                   </p>
 
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     {project.githubUrl ? (
-                      <Button
-                        asChild
-                        className="h-11 bg-[#244f4a] px-5 text-white shadow-sm shadow-slate-950/10 hover:bg-[#1b3d39]"
-                      >
+                      <Button asChild className="h-11 px-5">
                         <a
                           href={project.githubUrl}
                           target="_blank"
@@ -207,9 +204,9 @@ export function ProjectDrawer({
                       .map((tech) => (
                         <li
                           key={tech}
-                          className="flex min-w-0 items-start gap-3 text-base font-medium leading-6 text-slate-600"
+                          className="flex min-w-0 items-start gap-3 text-base leading-6 text-muted-foreground"
                         >
-                          <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#244f4a]/10 text-[#244f4a]">
+                          <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                             <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
                           </span>
                           <span className="break-words">{tech}</span>
