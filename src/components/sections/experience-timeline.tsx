@@ -1,15 +1,12 @@
 "use client";
 
 import { motion, useScroll, useSpring } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { createT } from "@/content/copy";
 import { useRef } from "react";
 import { experienceItems } from "@/content/experience";
-import type { Locale } from "@/i18n/config";
-import { pick } from "@/lib/content";
 
 export function ExperienceTimeline() {
-  const locale = useLocale() as Locale;
-  const t = useTranslations("experience");
+  const t = createT("experience");
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -45,10 +42,7 @@ export function ExperienceTimeline() {
 
           <div className="space-y-4 md:space-y-5">
             {experienceItems.map((item, index) => {
-              const title = pick(item.title, locale);
-              const organization = pick(item.organization, locale);
-              const description = pick(item.description, locale);
-              const period = pick(item.period, locale);
+              const { title, organization, period } = item;
 
               return (
                 <motion.article
@@ -75,10 +69,15 @@ export function ExperienceTimeline() {
                     </h3>
                     <p className="mt-1 text-sm font-semibold text-primary">
                       {organization}
+                      {item.location ? ` · ${item.location}` : ""}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">
-                      {description}
-                    </p>
+                    {item.bullets.length > 0 ? (
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-6 text-slate-600">
+                        {item.bullets.map((bullet) => (
+                          <li key={bullet}>{bullet}</li>
+                        ))}
+                      </ul>
+                    ) : null}
                   </div>
                 </motion.article>
               );

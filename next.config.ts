@@ -1,8 +1,15 @@
-import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 
-const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/es", destination: "/", permanent: true },
+      { source: "/:locale(en|es)/:path*", destination: "/", permanent: true },
+      { source: "/writing", destination: "/", permanent: true },
+      { source: "/writing/:path*", destination: "/", permanent: true },
+    ];
+  },
+};
 
-const nextConfig: NextConfig = {};
-
-export default withNextIntl(nextConfig);
+export default nextConfig;

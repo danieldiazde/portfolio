@@ -1,15 +1,14 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { primaryNavItems } from "@/config/navigation";
 import { useActiveHomeSection } from "@/hooks/use-active-home-section";
-import { Link } from "@/i18n/navigation";
+import { createT } from "@/content/copy";
 import { cn } from "@/lib/utils";
-import { LanguageToggle } from "./language-toggle";
 import { MobileNav } from "./mobile-nav";
 
 export function Navbar() {
-  const t = useTranslations("nav");
+  const t = createT("nav");
   const navigation = useActiveHomeSection();
   const { isActiveSection, handleHomeClick, handleSectionClick } = navigation;
 
@@ -48,11 +47,7 @@ export function Navbar() {
             </Link>
           ))}
         </nav>
-        <div className="hidden items-stretch lg:flex">
-          <LanguageToggle />
-        </div>
         <div className="flex items-stretch justify-end gap-1 lg:hidden">
-          <LanguageToggle />
           <MobileNav navigation={navigation} />
         </div>
       </div>

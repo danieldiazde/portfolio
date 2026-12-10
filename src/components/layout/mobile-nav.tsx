@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { Menu } from "lucide-react";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { primaryNavItems } from "@/config/navigation";
 import type { useActiveHomeSection } from "@/hooks/use-active-home-section";
-import { Link } from "@/i18n/navigation";
+import { createT } from "@/content/copy";
 import { cn } from "@/lib/utils";
 
 export function MobileNav({
@@ -15,7 +15,7 @@ export function MobileNav({
 }: {
   navigation: ReturnType<typeof useActiveHomeSection>;
 }) {
-  const t = useTranslations("nav");
+  const t = createT("nav");
   const [open, setOpen] = useState(false);
   const { isActiveSection, handleSectionClick } = navigation;
 

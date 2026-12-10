@@ -1,31 +1,23 @@
-import type { Localized } from "@/lib/content";
-
-export const education: {
+export type EducationEntry = {
   institution: string;
-  degree: Localized<string>;
-  period: Localized<string>;
-  scholarship: Localized<string>;
-  metrics: {
-    value: Localized<string>;
-    unit: Localized<string>;
-    label: Localized<string>;
-  }[];
-} = {
+  degree: string;
+  period: string;
+  location: string;
+  scholarship: { title: string; detail: string };
+  roles: string[];
+  metrics: { value: string; unit: string; label: string }[];
+};
+
+export const education: EducationEntry = {
   institution: "Tecnológico de Monterrey",
-  degree: {
-    en: "B.S. in Data Science and Mathematics Engineering",
-    es: "Ingeniería en Ciencia de Datos y Matemáticas",
+  degree: "B.S. in Data Science and Mathematics Engineering",
+  period: "Aug 2025 – Jun 2029 (expected)",
+  location: "Monterrey",
+  scholarship: {
+    title: "Academic Excellence Scholarship",
+    detail:
+      "Highest merit award (80% tuition), for entrance exam and academic record.",
   },
-  period: {
-    en: "Aug 2025 – Jun 2029",
-    es: "Ago 2025 – Jun 2029",
-  },
-  scholarship: { en: "80% merit scholarship", es: "Beca académica del 80%" },
-  metrics: [
-    {
-      value: { en: "≈3.9", es: "96.9" },
-      unit: { en: "/4.0", es: "/100" },
-      label: { en: "GPA", es: "Promedio" },
-    },
-  ],
+  roles: ["Academic Mentor of Excellence", "Technology Coordinator, TEC ACM"],
+  metrics: [{ value: "96.9", unit: "/100", label: "Cumulative GPA" }],
 };

@@ -1,10 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { createT } from "@/content/copy";
 import { ProjectShowcase } from "@/components/projects/project-showcase";
 import { getShowcaseProjects } from "@/content/projects";
 import { Section } from "./section";
 
-export async function FeaturedProjects() {
-  const t = await getTranslations("projects");
+export function FeaturedProjects() {
+  const t = createT("projects");
 
   return (
     <Section id="projects" className="site-container scroll-mt-20 pb-20 pt-14">

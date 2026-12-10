@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { HomeSection } from "@/config/navigation";
 import { homeSections } from "@/config/navigation";
-import { usePathname } from "@/i18n/navigation";
+import { usePathname } from "next/navigation";
 
 export function useActiveHomeSection() {
   const pathname = usePathname();
@@ -42,7 +42,7 @@ export function useActiveHomeSection() {
         document.documentElement.scrollHeight - 2;
 
       setActiveHash(
-        activeSection ? `#${activeSection}` : isAtBottom ? "#writing" : "",
+        activeSection ? `#${activeSection}` : isAtBottom ? "#projects" : "",
       );
     }
 
@@ -100,14 +100,6 @@ export function useActiveHomeSection() {
   }, [pathname]);
 
   function isActiveSection(section: HomeSection) {
-    if (section === "writing") {
-      return (
-        (pathname === "/" && activeHash === "#writing") ||
-        pathname === "/writing" ||
-        pathname.startsWith("/writing/")
-      );
-    }
-
     return pathname === "/" && activeHash === `#${section}`;
   }
 

@@ -2,12 +2,10 @@
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { createT } from "@/content/copy";
 import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/content/projects";
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
-import { pick } from "@/lib/content";
 import { ProjectDrawer } from "./project-drawer";
 import { ProjectVisual } from "./project-visuals";
 
@@ -101,8 +99,7 @@ function ProjectCtaLink({ href, label }: { href: string; label: string }) {
 }
 
 export function ProjectShowcase({ projects }: { projects: Project[] }) {
-  const locale = useLocale() as Locale;
-  const t = useTranslations("projects");
+  const t = createT("projects");
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -208,8 +205,8 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
           }
         >
           {projects.map((project) => {
-            const title = pick(project.title, locale);
-            const previewDescription = pick(project.previewDescription, locale);
+            const title = project.title;
+            const previewDescription = project.previewDescription;
 
             return (
               <article

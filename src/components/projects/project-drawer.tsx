@@ -3,12 +3,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Github, X } from "lucide-react";
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { createT } from "@/content/copy";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { PROJECT_TECH_STACK_LIMIT, type Project } from "@/content/projects";
-import type { Locale } from "@/i18n/config";
-import { pick } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const backdropMotion = {
@@ -34,11 +32,9 @@ const visualMotion = {
 function ProjectImageLayout({
   project,
   title,
-  locale,
 }: {
   project: Project;
   title: string;
-  locale: Locale;
 }) {
   const portraitImages = project.images.every(
     (image) => image.width && image.height && image.height > image.width,
@@ -78,7 +74,7 @@ function ProjectImageLayout({
             >
               <Image
                 src={image.src}
-                alt={pick(image.label, locale)}
+                alt={image.label}
                 width={image.width}
                 height={image.height}
                 sizes={
@@ -93,7 +89,7 @@ function ProjectImageLayout({
             </a>
           ) : (
             <p>
-              {title}: {pick(image.label, locale)}
+              {title}: {image.label}
             </p>
           )}
         </motion.div>
@@ -109,13 +105,10 @@ export function ProjectDrawer({
   project: Project | null;
   onClose: () => void;
 }) {
-  const locale = useLocale() as Locale;
-  const t = useTranslations("projects");
-  const tCommon = useTranslations("common");
-  const title = project ? pick(project.title, locale) : "";
-  const shortDescription = project
-    ? pick(project.shortDescription, locale)
-    : "";
+  const t = createT("projects");
+  const tCommon = createT("common");
+  const title = project ? project.title : "";
+  const shortDescription = project ? project.shortDescription : "";
 
   useEffect(() => {
     if (!project) {
@@ -226,11 +219,7 @@ export function ProjectDrawer({
                 </div>
               </div>
 
-              <ProjectImageLayout
-                project={project}
-                title={title}
-                locale={locale}
-              />
+              <ProjectImageLayout project={project} title={title} />
             </div>
           </motion.div>
         </div>

@@ -1,14 +1,13 @@
-import { getLocale, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
 import { primaryNavItems } from "@/config/navigation";
+import { createT } from "@/content/copy";
 import { resumes } from "@/content/resumes";
-import { getDisplayName } from "@/content/site";
+import { site } from "@/content/site";
 import { getSocial, getVisibleSocials } from "@/content/socials";
 
-export async function Footer() {
-  const locale = (await getLocale()) as "en" | "es";
-  const t = await getTranslations("nav");
+export function Footer() {
+  const t = createT("nav");
   const visibleSocials = getVisibleSocials();
   const linkedIn = getSocial("LinkedIn");
   const resume = resumes[0];
@@ -50,7 +49,7 @@ export async function Footer() {
                       href={resume.href}
                       target={resume.external ? "_blank" : undefined}
                       rel={resume.external ? "noreferrer" : undefined}
-                      aria-label={locale === "es" ? "CV" : "Resume"}
+                      aria-label={"Resume"}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-200 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/10 hover:text-white"
                     >
                       <Download className="h-5 w-5" />
@@ -80,7 +79,7 @@ export async function Footer() {
 
         <div className="site-container flex flex-col gap-4 border-t border-white/10 py-6 text-sm text-slate-400 md:flex-row md:items-center md:justify-between">
           <p>
-            © {new Date().getFullYear()} {getDisplayName(locale)}
+            © {new Date().getFullYear()} {site.name}
           </p>
         </div>
       </div>

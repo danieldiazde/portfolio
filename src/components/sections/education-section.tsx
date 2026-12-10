@@ -1,14 +1,11 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { createT } from "@/content/copy";
 import { education } from "@/content/education";
-import type { Locale } from "@/i18n/config";
-import { pick } from "@/lib/content";
 
 export function EducationSection() {
-  const locale = useLocale() as Locale;
-  const t = useTranslations("nav");
+  const t = createT("nav");
   const reducedMotion = useReducedMotion();
   const reveal = {
     hidden: { opacity: 0, y: 8 },
@@ -47,9 +44,7 @@ export function EducationSection() {
           >
             {t("education")}
           </h2>
-          <p className="text-xs leading-5 text-slate-500">
-            {pick(education.period, locale)}
-          </p>
+          <p className="text-xs leading-5 text-slate-500">{education.period}</p>
         </motion.div>
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
           <motion.div
@@ -63,18 +58,20 @@ export function EducationSection() {
               {education.institution}
             </h3>
             <p className="mt-2 max-w-lg text-sm leading-6 text-slate-500">
-              {pick(education.degree, locale)}
+              {education.degree}
             </p>
             <p className="mt-3 text-sm font-medium leading-6 text-slate-700">
-              {pick(education.scholarship, locale).split("80%")[0]}
-              <strong className="font-semibold text-[#244f4a]">80%</strong>
-              {pick(education.scholarship, locale).split("80%")[1]}
+              <strong className="font-semibold text-[#244f4a]">
+                {education.scholarship.title}
+              </strong>
+              {": "}
+              {education.scholarship.detail}
             </p>
           </motion.div>
           <dl className="border-t border-[#e4e0d6] pt-5 lg:border-t-0 lg:pt-0">
             {education.metrics.map((metric) => (
               <motion.div
-                key={metric.label.en}
+                key={metric.label}
                 variants={reveal}
                 transition={{
                   duration: reducedMotion ? 0 : 0.45,
@@ -82,14 +79,12 @@ export function EducationSection() {
                 }}
               >
                 <dt className="text-xs leading-5 text-slate-500">
-                  {pick(metric.label, locale)}
+                  {metric.label}
                 </dt>
                 <dd className="mt-1 flex items-baseline gap-1 font-medium tabular-nums tracking-[-0.045em] text-[#244f4a]">
-                  <span className="text-4xl leading-none">
-                    {pick(metric.value, locale)}
-                  </span>
+                  <span className="text-4xl leading-none">{metric.value}</span>
                   <span className="text-base tracking-normal text-[#5e7f78]">
-                    {pick(metric.unit, locale)}
+                    {metric.unit}
                   </span>
                 </dd>
               </motion.div>

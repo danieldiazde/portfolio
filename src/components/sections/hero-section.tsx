@@ -2,14 +2,14 @@
 
 import { Download, Github, Linkedin, Mail } from "lucide-react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { createT } from "@/content/copy";
 import { Button } from "@/components/ui/button";
 import { resumes } from "@/content/resumes";
 import { getSocial } from "@/content/socials";
 
 export function HeroSection() {
-  const t = useTranslations("home");
-  const tNav = useTranslations("nav");
+  const t = createT("home");
+  const tNav = createT("nav");
   const github = getSocial("GitHub");
   const linkedIn = getSocial("LinkedIn");
   const email = getSocial("Email");

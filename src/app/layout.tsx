@@ -1,28 +1,34 @@
 import { Analytics } from "@vercel/analytics/next";
-import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { Footer } from "@/components/layout/footer";
+import { Navbar } from "@/components/layout/navbar";
 import { site } from "@/content/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: site.title.en,
-    template: "%s | Daniel Diaz de Leon Morales",
+    default: site.title,
+    template: `%s | ${site.name}`,
   },
   description: site.description,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        {children}
+        <div className="page-shell">
+          <div className="page-surface">
+            <Navbar />
+            <main>{children}</main>
+          </div>
+          <Footer />
+        </div>
         <Analytics />
       </body>
     </html>
