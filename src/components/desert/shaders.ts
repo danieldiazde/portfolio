@@ -1,7 +1,9 @@
 /* GLSL for the desert scene. Shared chunks are concatenated into each program. */
 
 export const COMMON = /* glsl */ `
-uniform float uTime;
+uniform float uPh;   // loop phase, 0..2pi over the 12 s period
+uniform float uAmp;
+uniform float uDith;
 uniform vec2 uOff;
 uniform vec3 uSunDir;
 uniform float uExposure;
@@ -53,7 +55,7 @@ float terrain(vec2 pw){
   float ph2 = dot(pw, w2)/17. + (fbm(pw*0.04 + 9.) - .5)*1.9;
   float d2 = duneProf(ph2) * (.35 + .65*vnoise(pw*0.02 + 2.));
   float det = fbm(pw*0.14) * .22;
-  return d1*7.2 + d2*(.6 + d1*.9) + macro*3.2 + det;
+  return (d1*7.2 + d2*(.6 + d1*.9) + macro*3.2 + det) * uAmp;
 }
 `;
 
@@ -116,7 +118,7 @@ void main(){
   vec2 pw = vWorld.xz + uOff;
   // very subtle heat shimmer near the horizon
   float shim = smoothstep(120., 420., dist) * (1. - smoothstep(.02, .12, V.y));
-  vec2 pwS = pw + shim * .22 * vec2(sin(uTime*1.3 + pw.y*.021 + pw.x*.005), cos(uTime*1.1 + pw.x*.017));
+  vec2 pwS = pw + shim * .22 * vec2(sin(uPh*2. + pw.y*.021 + pw.x*.005), cos(uPh*2. + pw.x*.017));
   float fp = length(fwidth(pw));
   float e = max(.07, fp*1.3);
   float h = terrain(pwS);
@@ -134,15 +136,15 @@ void main(){
   vec2 dA = rot(WIND, -.2), dB = rot(WIND, .34);
   float kA = RK*.88, kB = RK*1.2;
   float big = fbm(pw*.05 + 1.3) - .5;
-  float phA = dot(pw, dA)*kA + (fbm(pw*.9) - .5)*5.5 + big*14. - uTime*1.3;
-  float phB = dot(pw, dB)*kB + (fbm(pw*1.1 + 8.) - .5)*5.5 - big*11. - uTime*1.0;
+  float phA = dot(pw, dA)*kA + (fbm(pw*.9) - .5)*5.5 + big*14. - uPh*3.;
+  float phB = dot(pw, dB)*kB + (fbm(pw*1.1 + 8.) - .5)*5.5 - big*11. - uPh*2.;
   float rrA = cos(phA + .6*sin(phA)) * (1. + .6*cos(phA));
   float rrB = cos(phB + .6*sin(phB)) * (1. + .6*cos(phB));
   float wB = smoothstep(.3, .7, fbm(pw*.022 + 3.));
   vec2 rv = mix(dA*rrA*fA, dB*rrB*fB, wB);
   float slopeMask = mix(1., .45, smoothstep(.55, .95, 1. - n.y));
   n.xz -= rv * .16 * slopeMask;
-  float ph2 = dot(pw, rot(WIND, .8))*RK*2.3 + fbm(pw*2.)*6. - uTime*.8;
+  float ph2 = dot(pw, rot(WIND, .8))*RK*2.3 + fbm(pw*2.)*6. - uPh*2.;
   n.xz -= vec2(WIND.y, -WIND.x) * cos(ph2) * .05 * f2;
   n = normalize(n);
 
@@ -168,7 +170,7 @@ void main(){
   float sss = pow(clamp(ndl*.5 + .5, 0., 1.), 4.);
 
   // albedo
-  float nz = fbm(pw*.06)*.7 + .125 + (vnoise(pw*1.7) - .5)*.25*(1. - smoothstep(.03, .2, fp));
+  float nz = fbm(pw*.06)*.7 + .125 + (vnoise(pw*1.7) - .5)*.07*(1. - smoothstep(.03, .2, fp));
   vec3 sandA = pow(vec3(.80,.50,.30), vec3(2.2));
   vec3 sandB = pow(vec3(.93,.70,.46), vec3(2.2));
   vec3 sandC = pow(vec3(.62,.33,.24), vec3(2.2));
@@ -205,8 +207,8 @@ void main(){
   col = mix(col, skyFog(fd), fogD);
 
   col = finish(col);
-  float g = hash21(gl_FragCoord.xy + 17.3*fract(uTime*.37));
-  col += (g - .5) * .018;
+  float g = hash21(gl_FragCoord.xy);
+  col += (g - .5) * uDith;
   gl_FragColor = vec4(col, 1.);
 }
 `;
@@ -227,8 +229,8 @@ void main(){
   vec3 dv = normalize(v.xyz / v.w);
   vec3 d = normalize((uCamWorld * vec4(dv, 0.)).xyz);
   vec3 col = finish(skyColor(d));
-  float g = hash21(gl_FragCoord.xy + 17.3*fract(uTime*.37));
-  col += (g - .5) * .018;
+  float g = hash21(gl_FragCoord.xy);
+  col += (g - .5) * uDith;
   gl_FragColor = vec4(col, 1.);
 }
 `;
@@ -240,25 +242,22 @@ uniform float uPx;
 varying float vA;
 void main(){
   vec3 s = aSeed.xyz;
-  float t = uTime;
+  float ph = uPh;
   float spd = .5 + 3.4*aSeed.w*aSeed.w;
   vec2 box = vec2(90., 80.);
-  vec2 p = vec2((s.x-.5)*box.x, -4. - s.z*box.y);
-  p += WIND*spd*t;
-  float fx = fract((p.x/box.x) + .5);
-  float fz = fract((-p.y - 4.)/box.y);
-  p.x = (fx - .5)*box.x;
-  p.y = -4. - fz*box.y;
-  p += .5*vec2(sin(t*.8 + s.z*30.), cos(t*.7 + s.x*30.));
+  // each grain streams downwind along its own streak exactly once per loop, fading in/out at the ends
+  float u = fract(fract(s.x*91.3 + s.z*37.1 + aSeed.w*13.7) + ph/6.2831853);
+  vec2 p = vec2((s.x-.5)*box.x, -4. - s.z*box.y) + WIND*spd*12.*(u - .5);
+  p += .5*vec2(sin(ph + s.z*30.), cos(ph + s.x*30.));
   float gh = terrain(p + uOff);
-  float hop = abs(sin(t*(1.2 + aSeed.w*1.6) + s.y*40.)) * .22;
+  float hop = abs(sin(ph*(2. + floor(aSeed.w*3.)) + s.y*40.)) * .22;
   float y = gh + .05 + pow(s.y, 2.5)*1.5 + hop;
   vec4 mv = viewMatrix * vec4(p.x, y, p.y, 1.);
   gl_Position = projectionMatrix * mv;
   float size = (.012 + aSeed.w*.018) * uPx / -mv.z;
-  gl_PointSize = clamp(size, 1., 4.);
-  float edge = smoothstep(0.,.14,fx)*smoothstep(1.,.86,fx)*smoothstep(0.,.16,fz)*smoothstep(1.,.8,fz);
-  float twinkle = .75 + .25*sin(t*.9 + s.y*60.);
+  gl_PointSize = clamp(size, 1., 4.*uPx/1000.);
+  float edge = smoothstep(0.,.2,u)*smoothstep(1.,.8,u);
+  float twinkle = .75 + .25*sin(ph*2. + s.y*60.);
   vA = edge * (1. - smoothstep(25., 75., -mv.z)) * (.2 + .3*aSeed.w) * twinkle * min(1., size);
 }
 `;
@@ -315,10 +314,10 @@ void main(){
   wp += across * position.y * hw;
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.);
 
-  float pulse = .5 + .5*sin(uTime*.3 + aInst.w*40. + aInst.z*9.);
+  float pulse = .5 + .5*sin(uPh + aInst.w*40. + aInst.z*9.);
   pulse = pulse*pulse*(3. - 2.*pulse);
   float win = 1. - smoothstep(.55, .95, length(pw0 - uOff)/(62.*NN*.5));
-  vAlpha = amp * (.2 + .8*pulse) * win * smoothstep(0., .14, u) * (1. - smoothstep(.5, 1., u));
+  vAlpha = amp * (.2 + .8*pulse) * win * smoothstep(20., 55., dist) * smoothstep(0., .14, u) * (1. - smoothstep(.5, 1., u));
   vUv = vec2(u, position.y);
   vSeed = aInst.w;
   vWorld = wp;
@@ -335,7 +334,11 @@ varying vec3 vWorld;
 void main(){
   float across = 1. - abs(vUv.y);
   across = across*across*(3. - 2.*across);
-  float fil = smoothstep(.2, .85, vnoise(vec2(vUv.x*6. - uTime*1.2 + vSeed*30., vUv.y*2.2 + vSeed*9.)));
+  // looping scroll: two layers cross-faded over the period
+  float lp = uPh/6.2831853;
+  vec2 fb = vec2(vUv.x*6. + vSeed*30., vUv.y*2.2 + vSeed*9.);
+  float fn = mix(vnoise(fb - vec2(lp*7., 0.)), vnoise(fb - vec2((lp - 1.)*7., 0.)), lp);
+  float fil = smoothstep(.2, .85, fn);
   float a = vAlpha * across * (.3 + .7*fil) * .8;
   if(a < .003) discard;
   vec3 V = cameraPosition - vWorld;

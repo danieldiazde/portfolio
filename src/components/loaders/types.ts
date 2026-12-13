@@ -1,5 +1,6 @@
 import type { MutableRefObject, RefObject } from "react";
-import type { DesertControls } from "@/components/desert/desert-scene";
+/** Mutable knobs the loaders drive each frame. tod: 0 = pre-dawn, 1 = golden hour. */
+export type DesertControls = { tod: number; exposure: number };
 
 export type LoaderProps = {
   controls: MutableRefObject<DesertControls>;

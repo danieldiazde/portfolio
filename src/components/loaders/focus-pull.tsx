@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotionSafe as useReducedMotion } from "@/components/lab/use-reduced-motion";
 import { useLayoutEffect, useRef } from "react";
 import type { LoaderProps } from "./types";
 import { easeInOut, easeOut, useLoaderClock } from "./use-loader-clock";

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { EducationSection } from "@/components/sections/education-section";
-import { ExperienceTimeline } from "@/components/sections/experience-timeline";
-import { FeaturedProjects } from "@/components/sections/featured-projects";
-import { HeroSection } from "@/components/sections/hero-section";
+import { LabStage } from "@/components/lab/lab-stage";
+import { ScrollbarMetrics } from "@/components/lab/scrollbar-metrics";
 import { site } from "@/content/site";
 import { createMetadata } from "@/lib/seo";
 
@@ -12,13 +10,13 @@ export const metadata: Metadata = createMetadata({
   description: site.description,
 });
 
+// The site is the lab build: diffusion hero with its intro, then the sections.
+// /lab stays as the playground for other loaders and capture scenes.
 export default function HomePage() {
   return (
     <>
-      <HeroSection />
-      <EducationSection />
-      <ExperienceTimeline />
-      <FeaturedProjects />
+      <ScrollbarMetrics />
+      <LabStage />
     </>
   );
 }

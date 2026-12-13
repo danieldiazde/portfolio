@@ -22,9 +22,15 @@ export function useLoaderClock(opts: Opts) {
 
   useEffect(() => {
     if (frozen !== undefined) {
-      ref.current.onProgress(frozen);
+      // keep redrawing the frozen frame: some intros depend on things that mount later
+      let raf = 0;
+      const again = () => {
+        ref.current.onProgress(frozen);
+        raf = requestAnimationFrame(again);
+      };
+      again();
       if (frozen >= 1) ref.current.onDone();
-      return;
+      return () => cancelAnimationFrame(raf);
     }
     let raf = 0;
     let p = 0;

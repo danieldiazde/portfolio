@@ -1,49 +1,43 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { LabNav } from "./lab-nav";
-import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DesertControls } from "@/components/desert/desert-scene";
+import type { DesertControls } from "@/components/loaders/types";
+import { HeroVideo, type HeroId } from "./hero-video";
+import { DiffusionStage } from "./diffusion-stage";
+import { EducationSection } from "./education-section";
+import { ProjectsSection } from "./projects-section";
+import { ExperienceSection } from "./experience/experience-section";
+import { FooterSection } from "./footer-section";
 import { FocusPull } from "@/components/loaders/focus-pull";
 import { SandSunrise } from "@/components/loaders/sand-sunrise";
 import { SandToName } from "@/components/loaders/sand-to-name";
 import { Sunrise } from "@/components/loaders/sunrise";
 
-const DesertScene = dynamic(
-  () => import("@/components/desert/desert-scene").then((m) => m.DesertScene),
-  { ssr: false },
-);
+export type LabHero = HeroId | "diffusion";
 
-export type LoaderId = "sand-sunrise" | "sunrise" | "focus" | "sand" | "none";
+export type LoaderId =
+  | "sync"
+  | "sand-sunrise"
+  | "sunrise"
+  | "focus"
+  | "sand"
+  | "none";
 
-const FADE = [
-  [0, 1],
-  [6, 0.92],
-  [14, 0.7],
-  [24, 0.4],
-  [36, 0.16],
-  [48, 0.04],
-  [58, 0],
-]
-  .map(([stop, a]) => `rgba(20,17,14,${a}) ${stop}%`)
-  .join(", ");
-
-const links: { id: string; label: string }[] = [
-  { id: "sand-sunrise", label: "dawn" },
-  { id: "sunrise", label: "sunrise" },
-  { id: "focus", label: "focus pull" },
-  { id: "sand", label: "sand" },
-  { id: "none", label: "none" },
-];
+const ctl =
+  "flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[rgba(20,17,14,0.35)] text-[#faf9f5] backdrop-blur-md transition-colors duration-300 hover:bg-[rgba(20,17,14,0.6)]";
+/** Same look as the controls, but inert: it only signals that the page scrolls. */
+const cue =
+  "pointer-events-none flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-[#faf9f5]/80";
 
 export function LabStage({
   loader,
+  hero = "diffusion",
   frozen,
   sceneTime,
 }: {
   loader?: LoaderId;
+  hero?: LabHero;
   frozen?: number;
   sceneTime?: number;
 }) {
@@ -58,12 +52,35 @@ export function LabStage({
   const scrimRef = useRef<HTMLDivElement>(null);
   const navWordRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // The page scrolls inside #lab-scroll, whose scrollbar takes width. Publish the real
+  // content width (as --vw, 1% of it) and the scrollbar width (--sbw) so sizes and the
+  // fixed nav line up with the content, not the full window.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const root = document.documentElement.style;
+    const measure = () => {
+      root.setProperty("--vw", `${el.clientWidth / 100}px`);
+      root.setProperty("--sbw", `${el.offsetWidth - el.clientWidth}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.removeProperty("--vw");
+      root.removeProperty("--sbw");
+    };
+  }, []);
   const [ready, setReady] = useState(false);
   const [done, setDone] = useState(false);
   const [navIn, setNavIn] = useState(false);
-  const [run, setRun] = useState(0);
-  const active: LoaderId = loader ?? "sand-sunrise";
-  const dawn = active === "sand-sunrise";
+  const [paused, setPaused] = useState(false);
+  const active: LoaderId =
+    loader ?? (hero === "diffusion" ? "sync" : "sand-sunrise");
+  // both centred-headline intros share the "Hi, I'm / Daniel / ." layout
+  const dawn = active === "sand-sunrise" || active === "sync";
 
   const onReady = useCallback(() => setReady(true), []);
   const onDone = useCallback(() => setDone(true), []);
@@ -95,33 +112,25 @@ export function LabStage({
       el.style.opacity = "1";
     };
     set(headRef.current, 0);
-    set(subRef.current, 0.35);
   }, [showText, active, dawn]);
 
   useEffect(() => {
     if (active === "sand" && done) setNavIn(true);
   }, [active, done]);
 
-  const replay = () => {
-    controls.current = { tod: 1, exposure: 1 };
-    setReady(false);
-    setDone(false);
-    setNavIn(false);
-    setRun((r) => r + 1);
-  };
-
   const bg = dawn
-    ? `linear-gradient(to top, ${FADE})`
-    : `radial-gradient(70% 60% at 18% 24%, rgba(14,10,8,0.5) 0%, rgba(14,10,8,0) 70%), linear-gradient(to top, ${FADE})`;
+    ? "none"
+    : "radial-gradient(70% 60% at 18% 24%, rgba(14,10,8,0.5) 0%, rgba(14,10,8,0) 70%)";
 
   return (
-    <div key={run}>
+    <div>
       <div
         ref={scrollRef}
         id="lab-scroll"
-        className="fixed inset-0 z-[100] touch-pan-y overflow-y-auto overflow-x-hidden scroll-smooth bg-[#14110e] font-[family-name:var(--font-grotesk)]"
+        className="lab-scroll fixed inset-0 z-[100] touch-pan-y overflow-y-auto overflow-x-hidden scroll-smooth bg-[#14110e] font-[family-name:var(--font-grotesk)]"
       >
-        <section id="top" className="relative h-svh overflow-hidden">
+        {/* the hero stays put while the page slides up over it */}
+        <section id="top" className="sticky top-0 z-0 h-svh overflow-hidden">
           <div
             className="absolute inset-0 transition-opacity duration-[1400ms]"
             style={{ opacity: active === "none" && !ready ? 0 : 1 }}
@@ -130,12 +139,28 @@ export function LabStage({
               ref={stageRef}
               className="absolute inset-0 will-change-[filter,transform]"
             >
-              <DesertScene
-                controls={controls}
-                onReady={onReady}
-                still={frozen !== undefined}
-                time={sceneTime}
-              />
+              {hero === "diffusion" ? (
+                <DiffusionStage
+                  intro={active === "sync"}
+                  paused={paused}
+                  onReady={onReady}
+                  headRef={headRef}
+                  hiRef={hiRef}
+                  wordRef={wordRef}
+                  dotRef={dotRef}
+                  setNav={setNavIn}
+                  onDone={onDone}
+                />
+              ) : (
+                <HeroVideo
+                  hero={hero}
+                  controls={controls}
+                  onReady={onReady}
+                  still={frozen !== undefined}
+                  time={sceneTime}
+                  paused={paused}
+                />
+              )}
             </div>
           </div>
 
@@ -160,7 +185,7 @@ export function LabStage({
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-[4svh]">
                 <h1
                   ref={headRef}
-                  className="whitespace-nowrap font-[family-name:var(--font-grotesk)] text-center text-[12.4vw] font-medium leading-[1.05] tracking-[-0.035em] text-[#faf9f5] opacity-0 [text-shadow:0_2px_40px_rgba(20,10,5,0.3)] sm:text-[clamp(3.5rem,8.6vw,8rem)]"
+                  className="whitespace-nowrap font-[family-name:var(--font-grotesk)] text-center text-[calc(var(--vw)*12.4)] font-medium leading-[1.05] tracking-[-0.035em] text-[#faf9f5] opacity-0 [text-shadow:0_2px_40px_rgba(20,10,5,0.3)] sm:text-[clamp(3.5rem,calc(var(--vw)*8.6),8rem)]"
                 >
                   <span ref={hiRef}>Hi, I&rsquo;m </span>
                   <span ref={wordRef} className="inline-block origin-top-left">
@@ -169,85 +194,96 @@ export function LabStage({
                   <span ref={dotRef}>.</span>
                 </h1>
               </div>
-              <p
-                ref={subRef}
-                className="pointer-events-none absolute bottom-[8svh] left-[clamp(20px,3.5vw,48px)] right-6 max-w-[34rem] text-[clamp(1.05rem,1.7vw,1.5rem)] font-medium leading-[1.35] tracking-[-0.015em] text-[#faf9f5]/95 opacity-0 [text-shadow:0_1px_24px_rgba(20,10,5,0.45)]"
-              >
-                Incoming Software Engineering Intern at Duolingo. Previously
-                Product Analyst at Banco Plata.
-              </p>
             </>
           ) : (
             <div className="pointer-events-none absolute inset-x-0 top-[22svh] sm:top-[24svh]">
               <div className="mx-auto w-[min(100%-2.5rem,1160px)]">
                 <h1
                   ref={headRef}
-                  className="whitespace-nowrap font-[family-name:var(--font-grotesk)] text-[11.2vw] font-medium leading-[1.05] tracking-[-0.035em] text-[#faf9f5] opacity-0 [text-shadow:0_2px_40px_rgba(20,10,5,0.3)] sm:text-[clamp(3rem,6.2vw,5.75rem)]"
+                  className="whitespace-nowrap font-[family-name:var(--font-grotesk)] text-[calc(var(--vw)*11.2)] font-medium leading-[1.05] tracking-[-0.035em] text-[#faf9f5] opacity-0 [text-shadow:0_2px_40px_rgba(20,10,5,0.3)] sm:text-[clamp(3rem,calc(var(--vw)*6.2),5.75rem)]"
                 >
                   Hi, I&rsquo;m Daniel.
                 </h1>
-                <p
-                  ref={subRef}
-                  className="mt-5 max-w-[30rem] text-[clamp(1rem,1.4vw,1.2rem)] leading-[1.5] tracking-[-0.01em] text-[#faf9f5]/85 opacity-0 [text-shadow:0_1px_24px_rgba(20,10,5,0.45)]"
-                >
-                  Incoming Software Engineering Intern at Duolingo. Previously
-                  Product Analyst at Banco Plata.
-                </p>
               </div>
             </div>
           )}
 
-          {dawn && <SandSunrise key="ss" {...props} />}
+          <style>{`@keyframes lab-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}.lab-bob{animation:lab-bob 2.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.lab-bob{animation:none}}`}</style>
+
+          {active === "sand-sunrise" && <SandSunrise key="ss" {...props} />}
           {active === "sunrise" && <Sunrise key="s" {...props} />}
           {active === "focus" && <FocusPull key="f" {...props} />}
           {active === "sand" && <SandToName key="n" {...props} />}
         </section>
 
-        <div className="bg-[#14110e] text-[#faf9f5]/40">
-          {["education", "experience", "projects"].map((id) => (
-            <section
-              key={id}
-              id={id}
-              className="flex h-[50svh] items-start px-[clamp(20px,3.5vw,48px)] pt-16"
+        {/* the hero's controls ride on the top edge of the page coming up */}
+        <div className="relative z-10 h-0">
+          <div
+            className="absolute inset-x-0 bottom-5 flex items-center justify-center transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] sm:bottom-6"
+            style={{
+              opacity: navIn ? 1 : 0,
+              transform: navIn ? "none" : "translateY(8px)",
+              pointerEvents: navIn ? "auto" : "none",
+            }}
+          >
+            {/* a scroll cue, not a control */}
+            <div aria-hidden className={`${cue} lab-bob`}>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M7 2v9.5M3 8l4 4 4-4" />
+              </svg>
+            </div>
+            <button
+              type="button"
+              aria-label={paused ? "Play animation" : "Pause animation"}
+              aria-pressed={paused}
+              onClick={() => setPaused((v) => !v)}
+              className={`${ctl} absolute right-5 sm:right-6`}
             >
-              <span className="text-[13px] capitalize tracking-wide">{id}</span>
-            </section>
-          ))}
+              {paused ? (
+                <svg
+                  width="9"
+                  height="9"
+                  viewBox="0 0 12 12"
+                  fill="currentColor"
+                  aria-hidden
+                >
+                  <path d="M3 1.8v8.4L10 6z" />
+                </svg>
+              ) : (
+                <svg
+                  width="9"
+                  height="9"
+                  viewBox="0 0 12 12"
+                  fill="currentColor"
+                  aria-hidden
+                >
+                  <rect x="2.6" y="2" width="2.2" height="8" />
+                  <rect x="7.2" y="2" width="2.2" height="8" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+        <div className="relative z-10 text-[#14110e]">
+          <ExperienceSection />
+          <ProjectsSection />
+          <EducationSection />
+          <FooterSection />
         </div>
       </div>
 
-      <LabNav
-        visible={navIn}
-        hideWord={dawn}
-        wordRef={navWordRef}
-        scrollRef={scrollRef}
-      />
+      <LabNav wordRef={navWordRef} scrollRef={scrollRef} />
 
-      {(active === "none" || done) && frozen === undefined && (
-        <motion.nav
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6, duration: 1 }}
-          className="fixed inset-x-0 bottom-3 z-[115] flex justify-center gap-4 text-[10px] tracking-wide text-[#8a817a]"
-        >
-          {links.map((l) => (
-            <Link
-              key={l.id}
-              href={`/lab?l=${l.id}`}
-              className="transition-colors hover:text-[#cfc6bd]"
-            >
-              {l.label}
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={replay}
-            className="transition-colors hover:text-[#cfc6bd]"
-          >
-            replay
-          </button>
-        </motion.nav>
-      )}
     </div>
   );
 }

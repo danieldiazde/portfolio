@@ -1,39 +1,25 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { MutableRefObject } from "react";
+import { appliers, phase, rng } from "@/components/capture/loop";
 import {
-  PARTICLE_FRAG,
-  PARTICLE_VERT,
   DRIFT_FRAG,
   DRIFT_VERT,
+  PARTICLE_FRAG,
+  PARTICLE_VERT,
   SKY_FRAG,
   SKY_VERT,
   TERRAIN_FRAG,
   TERRAIN_VERT,
 } from "./shaders";
 
-/** Mutable knobs the loaders drive each frame. tod: 0 = deep dusk, 1 = golden hour. */
-export type DesertControls = { tod: number; exposure: number };
-
-type Props = {
-  controls: MutableRefObject<DesertControls>;
-  onReady?: () => void;
-  className?: string;
-  /** Render a single static frame (debug stills). */
-  still?: boolean;
-  /** Debug: fix the scene clock (seconds) for deterministic stills. */
-  time?: number;
-};
-
 const ORIGIN = new THREE.Vector2(140, -420);
-const SUN_AZ = new THREE.Vector2(0.36, -0.93).normalize();
+export const SUN_AZ = new THREE.Vector2(0.36, -0.93).normalize();
 const FAR = 1500;
 
-function buildTerrain(nx: number, nz: number) {
+export function buildTerrain(nx: number, nz: number) {
   const pos = new Float32Array((nx + 1) * (nz + 1) * 3);
   let o = 0;
   for (let j = 0; j <= nz; j++) {
@@ -72,7 +58,8 @@ const DRIFT_NN = 8;
 const DRIFT_NM = 14;
 
 function buildDrift(sub: number) {
-  const SEG = 12;
+  const rand = rng(11);
+  const SEG = 16;
   const pos = new Float32Array((SEG + 1) * 2 * 3);
   for (let i = 0; i <= SEG; i++) {
     for (let j = 0; j < 2; j++) {
@@ -97,8 +84,8 @@ function buildDrift(sub: number) {
       for (let c = 0; c < sub; c++) {
         inst[o++] = a;
         inst[o++] = b;
-        inst[o++] = (c + Math.random() * 0.8) / sub;
-        inst[o++] = Math.random();
+        inst[o++] = (c + rand() * 0.8) / sub;
+        inst[o++] = rand();
       }
     }
   }
@@ -107,41 +94,87 @@ function buildDrift(sub: number) {
   return g;
 }
 
-function World({
-  controls,
-  onReady,
-  mobile,
-  reduced,
-  time,
-}: {
-  controls: MutableRefObject<DesertControls>;
-  onReady?: () => void;
-  mobile: boolean;
-  reduced: boolean;
-  time?: number;
-}) {
-  const { camera, size, gl, invalidate } = useThree();
-  const frames = useRef(0);
-  const readyRef = useRef(onReady);
-  useEffect(() => {
-    readyRef.current = onReady;
-  }, [onReady]);
+export type DesertUniforms = ReturnType<typeof makeDesertUniforms>;
 
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uOff: { value: new THREE.Vector2().copy(ORIGIN) },
-      uSunDir: { value: new THREE.Vector3(0.5, 0.15, -0.8) },
-      uExposure: { value: 1 },
-      uPx: { value: 1000 },
-      uInvProj: { value: new THREE.Matrix4() },
-      uCamWorld: { value: new THREE.Matrix4() },
-    }),
-    [],
+export function makeDesertUniforms(amp = 1) {
+  return {
+    uPh: { value: 0 },
+    uAmp: { value: amp },
+    uDith: { value: 0.03 },
+    uOff: { value: new THREE.Vector2().copy(ORIGIN) },
+    uSunDir: { value: new THREE.Vector3(0.5, 0.15, -0.8) },
+    uExposure: { value: 1 },
+    uPx: { value: 1000 },
+    uInvProj: { value: new THREE.Matrix4() },
+    uCamWorld: { value: new THREE.Matrix4() },
+  };
+}
+
+/** Golden-hour final state: sun elevation for tod = 1. */
+const E = -0.17 + 0.27;
+
+/** Sets the sun + per-frame uniforms that are pure functions of loop time. */
+export function applyShared(
+  u: DesertUniforms,
+  t: number,
+  cam: THREE.PerspectiveCamera,
+  height: number,
+  pixelRatio: number,
+) {
+  const th = phase(t);
+  u.uPh.value = th;
+  u.uExposure.value = 1;
+  const ce = Math.cos(E);
+  u.uSunDir.value.set(SUN_AZ.x * ce, Math.sin(E), SUN_AZ.y * ce).normalize();
+  cam.updateMatrixWorld();
+  u.uInvProj.value.copy(cam.projectionMatrixInverse);
+  u.uCamWorld.value.copy(cam.matrixWorld);
+  u.uPx.value =
+    (height * pixelRatio) / (2 * Math.tan((cam.fov * Math.PI) / 360));
+}
+
+export function makeSky(u: DesertUniforms) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute(
+    "position",
+    new THREE.BufferAttribute(
+      new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]),
+      3,
+    ),
   );
+  const m = new THREE.ShaderMaterial({
+    uniforms: u,
+    vertexShader: SKY_VERT,
+    fragmentShader: SKY_FRAG,
+    depthTest: false,
+    depthWrite: false,
+  });
+  return { g, m };
+}
+
+/**
+ * The desert (terrain, sky, ground grains, crest spindrift). Everything is a
+ * pure function of t with period T, so frame(t) == frame(t + T).
+ */
+export function DesertGround({
+  uniforms,
+  mobile,
+  calm = false,
+  ownCamera = true,
+  particles = 7000,
+}: {
+  uniforms: DesertUniforms;
+  mobile: boolean;
+  calm?: boolean;
+  ownCamera?: boolean;
+  particles?: number;
+}) {
+  const { camera, size, gl } = useThree();
+  const stateRef = useRef({ mobile, ownCamera });
+  stateRef.current = { mobile, ownCamera };
 
   const terrainGeo = useMemo(
-    () => (mobile ? buildTerrain(130, 170) : buildTerrain(300, 300)),
+    () => (mobile ? buildTerrain(420, 560) : buildTerrain(640, 560)),
     [mobile],
   );
   const terrainMat = useMemo(
@@ -154,40 +187,19 @@ function World({
       }),
     [uniforms],
   );
-  const skyGeo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute(
-      "position",
-      new THREE.BufferAttribute(
-        new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]),
-        3,
-      ),
-    );
-    return g;
-  }, []);
-  const skyMat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms,
-        vertexShader: SKY_VERT,
-        fragmentShader: SKY_FRAG,
-        depthTest: false,
-        depthWrite: false,
-      }),
-    [uniforms],
-  );
+  const sky = useMemo(() => makeSky(uniforms), [uniforms]);
   const particleGeo = useMemo(() => {
-    const n = mobile ? 600 : 1500;
-    const seed = new Float32Array(n * 4);
-    for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
+    const rand = rng(5);
+    const seed = new Float32Array(particles * 4);
+    for (let i = 0; i < seed.length; i++) seed[i] = rand();
     const g = new THREE.BufferGeometry();
     g.setAttribute(
       "position",
-      new THREE.BufferAttribute(new Float32Array(n * 3), 3),
+      new THREE.BufferAttribute(new Float32Array(particles * 3), 3),
     );
     g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
     return g;
-  }, [mobile]);
+  }, [particles]);
   const particleMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -199,7 +211,7 @@ function World({
       }),
     [uniforms],
   );
-  const driftGeo = useMemo(() => buildDrift(mobile ? 1 : 3), [mobile]);
+  const driftGeo = useMemo(() => buildDrift(mobile ? 3 : 5), [mobile]);
   const driftMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -214,95 +226,53 @@ function World({
     [uniforms],
   );
 
-  useEffect(
-    () => () => {
-      [
-        terrainGeo,
-        skyGeo,
-        particleGeo,
-        driftGeo,
-        terrainMat,
-        skyMat,
-        particleMat,
-        driftMat,
-      ].forEach((d) => d.dispose());
-    },
-    [
-      terrainGeo,
-      skyGeo,
-      particleGeo,
-      driftGeo,
-      terrainMat,
-      skyMat,
-      particleMat,
-      driftMat,
-    ],
-  );
-
   useEffect(() => {
-    invalidate();
-  }, [size, invalidate]);
-
-  useFrame((state) => {
-    // Everything is a pure function of time: constant-velocity, frame-rate independent.
-    const t = time ?? (reduced ? 6 : state.clock.elapsedTime + 6);
-    const c = controls.current;
-
-    uniforms.uTime.value = t;
-    // forward crane move at constant speed, plus a slow smooth lateral sway (no linear segments)
-    uniforms.uOff.value.set(
-      ORIGIN.x +
-        t * 0.3 +
-        3.2 * Math.sin(t * 0.047) +
-        1.4 * Math.sin(t * 0.083 + 1.1),
-      ORIGIN.y - t * 0.9,
-    );
-    uniforms.uExposure.value = c.exposure;
-    const e = -0.17 + 0.27 * c.tod;
-    const ce = Math.cos(e);
-    uniforms.uSunDir.value
-      .set(SUN_AZ.x * ce, Math.sin(e), SUN_AZ.y * ce)
-      .normalize();
-
     const cam = camera as THREE.PerspectiveCamera;
-    const fov = mobile ? 52 : 38;
-    if (cam.fov !== fov || cam.aspect !== size.width / size.height) {
-      cam.fov = fov;
-      cam.updateProjectionMatrix();
-    }
-    const sway = Math.sin(t * 0.031) * 0.9 + Math.sin(t * 0.057 + 1) * 0.4;
-    cam.position.set(
-      sway,
-      12.4 + Math.sin(t * 0.05) * 0.4 + Math.sin(t * 0.083 + 2) * 0.22,
-      0,
-    );
-    cam.rotation.set(
-      (mobile ? 0.01 : -0.075) +
-        Math.sin(t * 0.037 + 0.4) * 0.011 +
-        Math.sin(t * 0.061) * 0.006,
-      (mobile ? -0.27 : -0.04) +
-        Math.sin(t * 0.043) * 0.02 +
-        Math.sin(t * 0.071 + 1.3) * 0.011,
-      Math.sin(t * 0.029) * 0.004,
-      "YXZ",
-    );
-    cam.updateMatrixWorld();
-    uniforms.uInvProj.value.copy(cam.projectionMatrixInverse);
-    uniforms.uCamWorld.value.copy(cam.matrixWorld);
-    uniforms.uPx.value =
-      (size.height * gl.getPixelRatio()) /
-      (2 * Math.tan((fov * Math.PI) / 360));
-
-    frames.current += 1;
-    if (frames.current === 1 && reduced) invalidate();
-    if (frames.current === 2) readyRef.current?.();
-  });
+    const fn = (t: number) => {
+      const th = phase(t);
+      const mob = stateRef.current.mobile;
+      uniforms.uAmp.value = calm ? 0.55 : 1;
+      // the world slides under the camera on a small closed loop
+      uniforms.uOff.value.set(
+        ORIGIN.x + 0.9 * Math.sin(th + 1) + 0.5 * Math.sin(2 * th + 0.3),
+        ORIGIN.y - 2.4 * Math.sin(th),
+      );
+      if (stateRef.current.ownCamera) {
+        const fov = mob ? 52 : 38;
+        cam.fov = fov;
+        cam.aspect = size.width / size.height;
+        cam.near = 0.3;
+        cam.far = 4000;
+        cam.updateProjectionMatrix();
+        cam.position.set(
+          0.7 * Math.sin(th + 0.4) + 0.25 * Math.sin(2 * th + 1),
+          12.4 + 0.35 * Math.sin(th + 0.9) + 0.15 * Math.sin(2 * th + 2),
+          0,
+        );
+        cam.rotation.set(
+          (mob ? 0.01 : -0.075) +
+            0.008 * Math.sin(th + 0.4) +
+            0.004 * Math.sin(2 * th),
+          (mob ? -0.27 : -0.04) +
+            0.016 * Math.sin(th + 1.1) +
+            0.008 * Math.sin(2 * th + 0.3),
+          0.003 * Math.sin(th),
+          "YXZ",
+        );
+      }
+      applyShared(uniforms, t, cam, size.height, gl.getPixelRatio());
+    };
+    appliers.add(fn);
+    return () => {
+      appliers.delete(fn);
+    };
+  }, [camera, size, gl, uniforms, calm]);
 
   return (
     <>
       <mesh
-        geometry={skyGeo}
-        material={skyMat}
+        geometry={sky.g}
+        material={sky.m}
         frustumCulled={false}
         renderOrder={-2}
       />
@@ -325,77 +295,5 @@ function World({
         renderOrder={2}
       />
     </>
-  );
-}
-
-export function DesertScene({
-  controls,
-  onReady,
-  className,
-  still,
-  time,
-}: Props) {
-  const reduced = !!useReducedMotion() || !!still;
-  const [mobile] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 767px)").matches,
-  );
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true);
-  const [tabOn, setTabOn] = useState(true);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([en]) => setVisible(en.isIntersecting),
-      {
-        threshold: 0,
-      },
-    );
-    io.observe(el);
-    const vis = () => setTabOn(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", vis);
-    return () => {
-      io.disconnect();
-      document.removeEventListener("visibilitychange", vis);
-    };
-  }, []);
-
-  const frameloop =
-    !visible || !tabOn ? "never" : reduced ? "demand" : "always";
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{ position: "absolute", inset: 0 }}
-    >
-      <Canvas
-        frameloop={frameloop}
-        dpr={[1, mobile ? 1.25 : 1.75]}
-        flat
-        gl={{
-          antialias: !mobile,
-          alpha: false,
-          powerPreference: "high-performance",
-        }}
-        camera={{
-          fov: mobile ? 52 : 38,
-          near: 0.3,
-          far: 4000,
-          position: [0, 12.4, 0],
-        }}
-      >
-        <World
-          controls={controls}
-          onReady={onReady}
-          mobile={mobile}
-          reduced={reduced}
-          time={time}
-        />
-      </Canvas>
-    </div>
   );
 }

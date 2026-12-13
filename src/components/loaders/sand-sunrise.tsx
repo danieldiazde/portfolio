@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotionSafe as useReducedMotion } from "@/components/lab/use-reduced-motion";
 import { useEffect, useRef } from "react";
 import type { LoaderProps } from "./types";
 import {
@@ -11,7 +11,7 @@ import {
   useLoaderClock,
 } from "./use-loader-clock";
 
-type Samples = {
+export type Samples = {
   n: number;
   /** per-particle: tx, ty, r1, r2, r3, size, delay, unused */
   d: Float32Array;
@@ -23,7 +23,7 @@ type Samples = {
   dpr: number;
 };
 
-const STRIDE = 8;
+export const STRIDE = 8;
 const COOL = [142, 156, 184];
 const WARM = [255, 230, 184];
 const BRIGHT = [0.72, 0.88, 1.0, 1.14];
@@ -36,7 +36,7 @@ const T_CROSS = [0.58, 0.68] as const; // real DOM headline crossfades over the 
 const T_HAND = [0.7, 0.93] as const; // "Hi, I'm" dissolves, "Daniel" flies to the navbar
 
 /** Sample the headline's own pixels with its computed font and measured position. */
-async function sample(
+export async function sample(
   head: HTMLElement,
   word: HTMLElement,
   w: number,
@@ -60,13 +60,18 @@ async function sample(
   const rr = range.getBoundingClientRect();
   const wr = word.getBoundingClientRect();
 
-  // Sample at 2x so grain positions are finer than a CSS pixel.
+  // Sample at 2x so grain positions are finer than a CSS pixel, scanning only the text's
+  // own box (a full-screen scan is millions of pixels and stalls the first frames).
   const k = 2;
+  const pad = 8;
+  const ox = Math.max(0, Math.floor(rr.left - pad));
+  const oy = Math.max(0, Math.floor(rr.top - pad));
   const off = document.createElement("canvas");
-  off.width = Math.ceil(w * k);
-  off.height = Math.ceil(h * k);
+  off.width = Math.ceil((Math.min(w, rr.right + pad) - ox) * k);
+  off.height = Math.ceil((Math.min(h, rr.bottom + pad) - oy) * k);
   const ctx = off.getContext("2d", { willReadFrequently: true })!;
   ctx.scale(k, k);
+  ctx.translate(-ox, -oy);
   ctx.font = font;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -83,9 +88,10 @@ async function sample(
   for (let y = 0; y < off.height; y++) {
     for (let x = 0; x < off.width; x++) {
       if (data[(y * off.width + x) * 4 + 3] > 140) {
-        pts.push(x / k, y / k);
-        if (x / k < minX) minX = x / k;
-        if (x / k > maxX) maxX = x / k;
+        const px = x / k + ox;
+        pts.push(px, y / k + oy);
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
       }
     }
   }
@@ -249,6 +255,22 @@ export function SandSunrise({
       if (fadeRef.current)
         fadeRef.current.style.opacity = String(smooth(0.2, 1, p));
       if (navWordRef.current) navWordRef.current.style.opacity = "1";
+      // the greeting is plain text: undo anything the motion path may have done to it
+      const head = headRef.current;
+      if (head) {
+        head.style.transition = "none";
+        head.style.opacity = String(smooth(0.2, 0.8, p));
+      }
+      if (hiRef.current) hiRef.current.style.opacity = "1";
+      if (dotRef.current) dotRef.current.style.opacity = "1";
+      if (wordRef.current) {
+        wordRef.current.style.transform = "none";
+        wordRef.current.style.opacity = "1";
+      }
+      if (scrimRef.current) scrimRef.current.style.opacity = "1";
+      flip.current = null;
+      const cv = canvas.current;
+      if (cv) cv.getContext("2d")?.clearRect(0, 0, cv.width, cv.height);
       if (p > 0.4 && !navOn.current) {
         navOn.current = true;
         setNav(true);
@@ -298,7 +320,7 @@ export function SandSunrise({
         if (navWordRef.current) navWordRef.current.style.opacity = "0";
       }
     }
-    const navNow = p >= 0.8;
+    const navNow = p >= T_HAND[0];
     if (navNow !== navOn.current) {
       navOn.current = navNow;
       setNav(navNow);
@@ -346,12 +368,12 @@ export function SandSunrise({
 
   return (
     <>
-      {reduced && (
-        <div
-          ref={cover}
-          className="pointer-events-none absolute inset-0 bg-[#14110e]"
-        />
-      )}
+      {/* always mounted (so the tree is identical on server and client); only used when reduced */}
+      <div
+        ref={cover}
+        className="pointer-events-none absolute inset-0 bg-[#14110e]"
+        style={{ opacity: 0 }}
+      />
       <canvas
         ref={canvas}
         className="pointer-events-none absolute inset-0 h-full w-full"

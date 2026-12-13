@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 :root {
+  /* 1% of the page's content width and the scrollbar's width, measured by the lab
+     page (its content scrolls in a box with its own scrollbar); plain 1vw until then */
+  --vw: 1vw;
+  --sbw: 0px;
+  /* the lab page's outer horizontal edge, shared by the menu button, the experience
+     card, project rows, education and the footer */
+  --gutter: 24px;
   --background: 48 33% 97%;
   --foreground: 60 4% 8%;
   --card: 48 33% 97%;
@@ -56,4 +63,15 @@ h2 {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* the home page scroller gets the dark native scrollbar */
+.lab-scroll {
+  color-scheme: dark;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 48px;
+  }
 }

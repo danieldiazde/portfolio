@@ -1,11 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { primaryNavItems } from "@/config/navigation";
 import { useActiveHomeSection } from "@/hooks/use-active-home-section";
 import { createT } from "@/content/copy";
 import { cn } from "@/lib/utils";
 import { MobileNav } from "./mobile-nav";
+
+// /lab and /capture draw their own full-screen UI over the site chrome; rendering
+// the chrome there would leave hidden links in the tab order.
+export function SiteChrome({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/lab") || pathname?.startsWith("/capture")) {
+    return null;
+  }
+  return <>{children}</>;
+}
 
 export function Navbar() {
   const t = createT("nav");
