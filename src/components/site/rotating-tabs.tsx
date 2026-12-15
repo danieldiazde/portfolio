@@ -9,8 +9,16 @@ export type Tab = { id: string; label: string };
 
 /** Slide duration in ms. */
 const SLIDE = 900;
+/**
+ * Palantir's curve, on wide screens. On a phone a card travels only ~340px, and that
+ * curve hangs at the start and then rushes (it peaks at 2.9 times its average speed);
+ * the phone's sets off sooner and peaks under 2 times, so the slide reads as one glide.
+ */
 const EASE = "cubic-bezier(0.65,0,0.35,1)";
-const CSS = `@keyframes rt-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}.rt-bar{scrollbar-width:none}.rt-bar::-webkit-scrollbar{display:none}.rt-arrow{opacity:0;transform:translate(var(--x,0),calc(-50% + 4px)) scale(.96);transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1),background-color .2s,color .2s}.rt-l{--x:-10px}.rt-r{--x:10px}#rt-panel[data-show=true] .rt-arrow,.rt-arrow:focus-visible{opacity:1;transform:translate(0,-50%) scale(1)}@media (prefers-reduced-motion:reduce){.rt-arrow,#rt-panel[data-show=true] .rt-arrow,.rt-arrow:focus-visible{transform:translateY(-50%)}}`;
+const EASE_PHONE = "cubic-bezier(0.3,0,0.4,1)";
+/** A finger lifting faster than this, in px/ms, flicks on to the next card. */
+const FLICK = 0.3;
+const CSS = `#rt-panel{--rt-ease:${EASE_PHONE}}@media (min-width:768px){#rt-panel{--rt-ease:${EASE}}}@keyframes rt-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}.rt-bar{scrollbar-width:none}.rt-bar::-webkit-scrollbar{display:none}.rt-arrow{opacity:0;transform:translate(var(--x,0),calc(-50% + 4px)) scale(.96);transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1),background-color .2s,color .2s}.rt-l{--x:-10px}.rt-r{--x:10px}#rt-panel[data-show=true] .rt-arrow,.rt-arrow:focus-visible{opacity:1;transform:translate(0,-50%) scale(1)}@media (prefers-reduced-motion:reduce){.rt-arrow,#rt-panel[data-show=true] .rt-arrow,.rt-arrow:focus-visible{transform:translateY(-50%)}}`;
 
 /**
  * One item at a time with a row of tabs; the active tab fills up over `duration` seconds
@@ -21,6 +29,9 @@ const CSS = `@keyframes rt-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}
  * `pos mod n` is active). Every card in or near view stays mounted, so a slide only
  * moves the track's transform: nothing is built mid-motion, and a click during a
  * slide simply retargets it instead of queueing another.
+ *
+ * On touch, a finger can catch the track mid-slide. Let go, it carries on at the
+ * finger's speed and eases into the nearest card, or the next one if flicked.
  */
 export function RotatingTabs({
   tabs,
@@ -69,13 +80,29 @@ export function RotatingTabs({
    * Re-armed when the pointer re-enters the card or focus moves into its content.
    */
   const [browsing, setBrowsing] = useState(false);
-  /** Finger offset while dragging (touch), in px. */
+  /** The track's offset while a finger holds it, in px from the centred card's place. */
   const [dragX, setDragX] = useState<number | null>(null);
-  const drag = useRef<number | null>(null);
+  const dragRef = useRef<number | null>(null);
+  /**
+   * The touch in progress: where the finger is measured from, the track's offset when
+   * it was caught, and the finger's recent path (time, x) for its speed on release.
+   */
+  const drag = useRef<{
+    x: number;
+    from: number;
+    trail: [number, number][];
+  } | null>(null);
+  /** The transition that eases the track in after a finger lets go; null for a slide. */
+  const [glide, setGlide] = useState<string | null>(null);
+  const track = useRef<HTMLDivElement>(null);
   const swiped = useRef(false);
   const active = wrap(pos);
 
-  const moveTo = (to: number, byUser = true) => {
+  const moveTo = (
+    to: number,
+    byUser = true,
+    ease: { ms: number; curve: string } | null = null,
+  ) => {
     if (to === pos || n < 2) return;
     if (byUser) setBrowsing(true);
     // An arrow rides out with its card and goes inert, so if one holds focus (it was
@@ -93,13 +120,18 @@ export function RotatingTabs({
     setRun((r) => r + 1);
     setFrom(0);
     setMoving(true);
+    setGlide(ease && `transform ${ease.ms}ms ${ease.curve}`);
     // transitionend settles it; this is the fallback (e.g. reduced motion, hidden tab)
     window.clearTimeout(settleTimer.current);
-    settleTimer.current = window.setTimeout(settle, reduced ? 0 : SLIDE + 80);
+    settleTimer.current = window.setTimeout(
+      settle,
+      reduced ? 0 : (ease?.ms ?? SLIDE) + 80,
+    );
   };
   const settle = () => {
     window.clearTimeout(settleTimer.current);
     setMoving(false);
+    setGlide(null);
     setSpan([posRef.current, posRef.current]);
   };
   /** Go to item `i`, travelling the short way round; ties go in `prefer` direction. */
@@ -110,6 +142,63 @@ export function RotatingTabs({
     moveTo(pos + d);
   };
   const step = (d: 1 | -1) => moveTo(pos + d);
+
+  /** One step along the track, in px: a card and the gap after it. */
+  const stepPx = () => {
+    const p = panel.current;
+    if (!p) return 1;
+    const gap = parseFloat(getComputedStyle(p).getPropertyValue("--rt-gap"));
+    // the exact width, not clientWidth: `pos` is unbounded, and a rounded width
+    // drifts by a pixel for every two cards travelled
+    return p.getBoundingClientRect().width + (gap || 0);
+  };
+  /** Where the track is right now, mid-slide or not, in px from the centred card's place. */
+  const offsetNow = () => {
+    const t = track.current;
+    const tf = t ? getComputedStyle(t).transform : "none";
+    const x = tf === "none" ? 0 : new DOMMatrixReadOnly(tf).m41;
+    return x + posRef.current * stepPx();
+  };
+  /**
+   * The finger lets go of the track at offset `x`, moving at `v` px/ms, having caught it
+   * at offset `from`. A flick goes on to the next card that way; a drag from rest moves
+   * on once past a quarter of the card (or 50px); a slide caught midway settles on the
+   * nearest card. The track carries on at the finger's speed and eases in.
+   */
+  const release = (x: number, v: number, from: number) => {
+    dragRef.current = null;
+    setDragX(null);
+    const one = stepPx();
+    const at = pos - x / one;
+    const past = Math.min(50, (panel.current?.clientWidth ?? 0) / 4);
+    const to =
+      Math.abs(v) > FLICK
+        ? v < 0
+          ? Math.floor(at + 0.2) + 1
+          : Math.ceil(at - 0.2) - 1
+        : Math.abs(from) < 1
+          ? pos + (x < -past ? 1 : x > past ? -1 : 0)
+          : Math.round(at);
+    // what is left to travel, and the curve whose opening speed matches the finger's
+    const left = -(to - pos) * one - x;
+    const dist = Math.abs(left);
+    const ms = Math.round(Math.min(640, Math.max(320, 260 + dist * 0.85)));
+    const k =
+      dist < 1
+        ? 1
+        : Math.min(6, Math.max(0.8, (v * Math.sign(left) * ms) / dist));
+    const x1 = Math.min(0.3, 1 / k);
+    const ease = {
+      ms,
+      curve: `cubic-bezier(${x1.toFixed(3)},${(x1 * k).toFixed(3)},0.25,1)`,
+    };
+    if (to !== pos) return moveTo(to, true, ease);
+    // back into place; a slide that was caught still settles when it lands
+    setGlide(`transform ${ms}ms ${ease.curve}`);
+    if (!moving) return;
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(settle, reduced ? 0 : ms + 80);
+  };
 
   useEffect(() => () => window.clearTimeout(settleTimer.current), []);
 
@@ -333,33 +422,61 @@ export function RotatingTabs({
         className="relative mx-[17px] touch-pan-y [--rt-gap:10px] max-md:[clip-path:inset(-12px_-20px)] md:mx-[30px] md:mt-7 md:[--rt-gap:45px]"
         onPointerDown={(e) => {
           swiped.current = false;
-          if (e.pointerType === "mouse" || moving) return;
-          drag.current = e.clientX;
+          if (e.pointerType === "mouse") return;
+          drag.current = {
+            x: e.clientX,
+            from: 0,
+            trail: [[e.timeStamp, e.clientX]],
+          };
         }}
         onPointerMove={(e) => {
-          if (drag.current === null) return;
-          const dx = e.clientX - drag.current;
-          if (dragX === null && Math.abs(dx) < 8) return;
-          if (dragX === null) e.currentTarget.setPointerCapture(e.pointerId);
-          setDragX(dx);
+          const d = drag.current;
+          if (!d) return;
+          d.trail.push([e.timeStamp, e.clientX]);
+          if (d.trail.length > 12) d.trail.shift();
+          let dx = e.clientX - d.x;
+          if (dragRef.current === null) {
+            if (Math.abs(dx) < 8) return;
+            // a drag, not a tap: catch the track where it is, even mid-slide, and go
+            // on from there, less the 8px it took to tell (so the card does not jump)
+            e.currentTarget.setPointerCapture(e.pointerId);
+            window.clearTimeout(settleTimer.current);
+            d.from = offsetNow();
+            d.x += Math.sign(dx) * 8;
+            dx = e.clientX - d.x;
+          }
+          dragRef.current = d.from + dx;
+          setDragX(d.from + dx);
         }}
-        onPointerUp={() => {
-          const dx = dragX;
+        onPointerUp={(e) => {
+          const d = drag.current;
+          const x = dragRef.current;
           drag.current = null;
-          if (dx === null) return;
+          if (!d || x === null) return;
           // only the click that immediately follows a drag is swallowed; a touch drag
           // produces none, so the flag must not outlive this gesture
           swiped.current = true;
           window.setTimeout(() => (swiped.current = false), 60);
-          const w = panel.current?.clientWidth ?? 1;
-          setDragX(null);
-          // released past a quarter (or 50px): commit; the track animates on from
-          // wherever the finger left it, since the transition picks up mid-flight
-          if (Math.abs(dx) > Math.min(50, w / 4)) step(dx < 0 ? 1 : -1);
+          // the finger's speed over its last 100ms; none if it rested before lifting
+          const last = d.trail[d.trail.length - 1];
+          let first = last;
+          for (const p of d.trail)
+            if (last[0] - p[0] <= 100) {
+              first = p;
+              break;
+            }
+          const dt = last[0] - first[0];
+          const v =
+            e.timeStamp - last[0] > 80 || dt < 8
+              ? 0
+              : (last[1] - first[1]) / dt;
+          release(x, v, d.from);
         }}
         onPointerCancel={() => {
+          const d = drag.current;
+          const x = dragRef.current;
           drag.current = null;
-          setDragX(null);
+          if (d && x !== null) release(x, 0, d.from);
         }}
         onClickCapture={(e) => {
           // a swipe that ends on the card's link must not open it
@@ -372,13 +489,14 @@ export function RotatingTabs({
         {/* every slot shares one grid cell and is offset by its own position, so the
             panel's height is a card's height and only the track's transform animates */}
         <div
+          ref={track}
           className="grid will-change-transform"
           style={{
             transform: `translate3d(calc(${-pos} * ${slot} + ${dragX ?? 0}px),0,0)`,
             transition:
               dragX !== null || reduced
                 ? "none"
-                : `transform ${SLIDE}ms ${EASE}`,
+                : (glide ?? `transform ${SLIDE}ms var(--rt-ease)`),
           }}
           onTransitionEnd={(e) => {
             if (e.target === e.currentTarget && e.propertyName === "transform")
@@ -396,11 +514,9 @@ export function RotatingTabs({
                 className="relative [grid-area:1/1]"
                 style={{ transform: `translate3d(calc(${j} * ${slot}),0,0)` }}
               >
-                {children(
-                  wrap(j),
-                  centred && !moving && dragX === null && inView,
-                  centred,
-                )}
+                {/* a finger merely holding the centred card leaves it active, so
+                    letting it back into place does not replay its entrance */}
+                {children(wrap(j), centred && !moving && inView, centred)}
                 {/* each card carries its own arrows: they hold their place on the
                     image and slide out with it, while the next card brings its own */}
                 {arrow(-1)}

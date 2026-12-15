@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducedMotionSafe as useReducedMotion } from "@/components/site/use-reduced-motion";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { photoCredits, type CityId as PhotoId } from "@/content/credits";
 import mexicoOutline from "@/content/outlines/mexico-city-outline.json";
@@ -8,6 +9,8 @@ import pittsburghOutline from "@/content/outlines/pittsburgh-outline.json";
 
 /** Widths each city photo is pre-rendered at, in public/images/experience/<id>/<w>.jpg. */
 const WIDTHS = [1280, 1920, 2560, 3840];
+/** How long the traced outline runs: drawn by about 1.7s, faded out by 2.5s. */
+const TRACE_MS = 2600;
 /**
  * Phone cards are nearly square and crop the photo to their height, so it runs about
  * 1.5 times the card's width (the 2:1 Pittsburgh photo; Mexico City is less).
@@ -67,8 +70,8 @@ left:calc((100cqw - var(--w))*var(--nx));top:calc((100cqh - var(--h))*var(--ny))
 /**
  * A card's city photo. The photo is always visible; each time its card settles into
  * the centre of the carousel while on screen, the photo's traced outline sweeps over
- * it once and fades. Nothing plays while the card is moving, and there is no hidden
- * state that could leave a card blank.
+ * it once and fades. Nothing starts while the card is moving (once started, it runs
+ * its course), and there is no hidden state that could leave a card blank.
  */
 export function CityPhoto({
   id,
@@ -84,7 +87,22 @@ export function CityPhoto({
     widths.map((w) => `/images/experience/${id}/${w}.jpg ${w}w`).join(", ");
   const outline = OUTLINES[id];
   const focus = FOCUS[id];
-  const mode = active && !reduced ? "accent" : "shown";
+  // The outline plays once each time the card arrives (`active` turns on) and then runs
+  // its course, even if the card moves on meanwhile: cut short, as a finger flicked
+  // the card away, the lines blinked out.
+  const [trace, setTrace] = useState(false);
+  const was = useRef(false);
+  useEffect(() => {
+    const arrived = active && !was.current;
+    was.current = active;
+    if (arrived && !reduced) setTrace(true);
+  }, [active, reduced]);
+  useEffect(() => {
+    if (!trace) return;
+    const t = window.setTimeout(() => setTrace(false), TRACE_MS);
+    return () => window.clearTimeout(t);
+  }, [trace]);
+  const mode = trace && !reduced ? "accent" : "shown";
 
   const vars = {
     "--ar": outline.w / outline.h,

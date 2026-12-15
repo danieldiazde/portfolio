@@ -42,13 +42,14 @@ export function ExperienceSection() {
                   {item.photo && <CityPhoto id={item.photo} active={active} />}
                 </div>
                 {/* on phones the cards either side peek in, so only the centred
-                    card's caption shows; it fades over as the next one slides in */}
+                    card's caption shows: the old one fades out quickly as its card
+                    leaves, and the new one fades in as its card arrives */}
                 <a
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   draggable={false}
-                  className={`mx-auto mt-6 block w-fit max-w-full rounded-[4px] px-2 text-center text-[#14110e] outline-none transition-opacity duration-500 focus-visible:ring-2 focus-visible:ring-[#14110e] md:absolute md:left-7 md:top-7 md:mx-0 md:mt-0 md:w-[36%] md:bg-[#26292c] md:px-7 md:py-6 md:text-left md:text-white md:focus-visible:ring-inset md:focus-visible:ring-[#faf9f5] ${centred ? "" : "max-md:opacity-0"}`}
+                  className={`mx-auto mt-6 block w-fit max-w-full rounded-[4px] px-2 text-center text-[#14110e] outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-[#14110e] md:absolute md:left-7 md:top-7 md:mx-0 md:mt-0 md:w-[36%] md:bg-[#26292c] md:px-7 md:py-6 md:text-left md:text-white md:focus-visible:ring-inset md:focus-visible:ring-[#faf9f5] ${centred ? "max-md:delay-150 max-md:duration-500" : "max-md:opacity-0 max-md:duration-200"}`}
                 >
                   <p className="text-[15px] uppercase tracking-[0.04em] text-[#3d3d3a] md:text-[13px] md:text-white">
                     {item.organization.split(" – ")[0]} ·{" "}
