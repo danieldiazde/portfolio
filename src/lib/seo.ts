@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import type { Locale } from "@/i18n/config";
-import { getDisplayName, site } from "@/content/site";
+import { site } from "@/content/site";
 
 const siteUrl = site.url;
 
@@ -9,44 +8,37 @@ export function absoluteUrl(path = "") {
 }
 
 type SeoInput = {
-  locale: Locale;
   title: string;
   description: string;
   path: string;
 };
 
 export function createMetadata({
-  locale,
   title,
   description,
   path,
 }: SeoInput): Metadata {
   const url = absoluteUrl(path);
-  const displayName = getDisplayName(locale);
 
   return {
     title,
     description,
     alternates: {
       canonical: url,
-      languages: {
-        en: absoluteUrl(path.replace(/^\/es/, "/en")),
-        es: absoluteUrl(path.replace(/^\/en/, "/es")),
-      },
     },
     openGraph: {
       type: "website",
-      locale,
+      locale: "en_US",
       url,
       title,
       description,
-      siteName: displayName,
+      siteName: site.name,
       images: [
         {
-          url: absoluteUrl("/images/og/default-og.png"),
+          url: absoluteUrl("/images/og/hero.jpg"),
           width: 1200,
           height: 630,
-          alt: `${displayName} portfolio`,
+          alt: `${site.name} portfolio`,
         },
       ],
     },
@@ -54,7 +46,7 @@ export function createMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [absoluteUrl("/images/og/default-og.png")],
+      images: [absoluteUrl("/images/og/hero.jpg")],
     },
   };
 }

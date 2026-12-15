@@ -3,21 +3,27 @@
 @tailwind utilities;
 
 :root {
-  --rail-background: #faf9f5;
-  --background: 0 0% 100%;
-  --foreground: 229 55% 8%;
-  --card: 0 0% 100%;
-  --card-foreground: 229 55% 8%;
+  /* 1% of the page's content width and the scrollbar's width, measured by the page
+     (its content scrolls in a box with its own scrollbar); plain 1vw until then */
+  --vw: 1vw;
+  --sbw: 0px;
+  /* the page's outer horizontal edge, shared by the menu button, the experience
+     card, project rows, education and the footer */
+  --gutter: 24px;
+  --background: 48 33% 97%;
+  --foreground: 60 4% 8%;
+  --card: 48 33% 97%;
+  --card-foreground: 60 4% 8%;
   --primary: 176 40% 31%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 42 24% 94%;
-  --secondary-foreground: 229 45% 12%;
-  --muted: 42 24% 94%;
-  --muted-foreground: 220 11% 44%;
+  --secondary: 48 25% 92%;
+  --secondary-foreground: 60 4% 8%;
+  --muted: 48 25% 92%;
+  --muted-foreground: 52 5% 40%;
   --accent: 176 32% 36%;
   --accent-foreground: 0 0% 100%;
-  --border: 40 18% 86%;
-  --input: 40 18% 86%;
+  --border: 48 17% 89%;
+  --input: 48 17% 89%;
   --ring: 176 40% 31%;
 }
 
@@ -26,89 +32,51 @@
 }
 
 html {
-  background: var(--rail-background);
+  background: hsl(var(--background));
   scroll-behavior: smooth;
 }
 
 body {
-  min-height: 100vh;
-  background: var(--rail-background);
+  background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
 
+h1,
+h2 {
+  font-family: var(--font-serif), ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
 .site-container {
-  width: min(100% - 2rem, 1120px);
+  width: min(100% - 2rem, 1160px);
   margin-inline: auto;
-}
-
-.page-shell {
-  width: min(100%, 1360px);
-  min-height: 100vh;
-  margin-inline: auto;
-  margin-bottom: 4rem;
-  background: var(--rail-background);
-  box-shadow:
-    -18px 0 38px rgba(15, 23, 42, 0.055),
-    18px 0 38px rgba(15, 23, 42, 0.055);
-}
-
-.page-surface {
-  position: relative;
-  z-index: 1;
-  background: #fff;
-  border-bottom-right-radius: 1.4rem;
-  border-bottom-left-radius: 1.4rem;
-  box-shadow:
-    0 -10px 24px rgba(15, 23, 42, 0.08),
-    0 18px 32px rgba(15, 23, 42, 0.12);
-}
-
-.page-surface > main > :last-child {
-  overflow: hidden;
-  border-bottom-right-radius: 1.4rem;
-  border-bottom-left-radius: 1.4rem;
-}
-
-.article-content > p:first-of-type::first-letter {
-  float: left;
-  margin: 0.08em 0.14em -0.08em 0;
-  color: #244f4a;
-  font-size: 3.55rem;
-  font-weight: 650;
-  line-height: 0.72;
-}
-
-.technical-grid {
-  background-image:
-    linear-gradient(rgba(15, 23, 42, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.028) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: linear-gradient(to bottom, black, transparent 64%);
 }
 
 .text-balance {
   text-wrap: balance;
 }
 
-.project-showcase-track {
-  transform: translateX(calc(var(--project-index) * (-100% - 1.25rem)));
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+.no-scrollbar {
+  scrollbar-width: none;
 }
 
-.project-showcase-track[data-align="end"] {
-  transform: translateX(calc(var(--project-end-offset) * -1));
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* no grey flash on tap: links and buttons have their own hover and focus styles */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the home page scroller gets the dark native scrollbar */
+.page-scroll {
+  color-scheme: dark;
 }
 
 @media (min-width: 640px) {
-  .project-showcase-track {
-    transform: translateX(calc(var(--project-index) * (-50% - 0.625rem)));
-  }
-}
-
-@media (min-width: 1024px) {
-  .project-showcase-track {
-    transform: translateX(
-      calc(var(--project-index) * (calc((100% - 3.75rem) / -3.5) - 1.25rem))
-    );
+  :root {
+    --gutter: 48px;
   }
 }
