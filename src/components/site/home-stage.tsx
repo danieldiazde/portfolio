@@ -78,7 +78,7 @@ export function HomeStage() {
       <div
         ref={scrollRef}
         id="page-scroll"
-        className="page-scroll fixed inset-0 z-[100] touch-pan-y touch-pinch-zoom overflow-y-auto overflow-x-hidden scroll-smooth bg-[#14110e] font-[family-name:var(--font-grotesk)]"
+        className="page-scroll fixed inset-0 z-[100] touch-pan-y touch-pinch-zoom overflow-y-auto overflow-x-hidden scroll-smooth bg-[#14110e] font-sans"
       >
         {/* The nav lives inside the scroller, pinned to its top, so its right edge is
             the content's right edge (clear of the scrollbar) by layout alone: no
@@ -99,7 +99,7 @@ export function HomeStage() {
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-[4svh]">
             <h1
               ref={headRef}
-              className="whitespace-nowrap font-[family-name:var(--font-grotesk)] text-center text-[calc(var(--vw)*12.4)] font-medium leading-[1.05] tracking-[-0.035em] text-[#faf9f5] opacity-0 [text-shadow:0_2px_40px_rgba(20,10,5,0.3)] sm:text-[clamp(3.5rem,calc(var(--vw)*8.6),8rem)]"
+              className="whitespace-nowrap font-sans text-center text-[calc(var(--vw)*12.4)] font-medium leading-[1.05] tracking-[-0.035em] text-[#faf9f5] opacity-0 [text-shadow:0_2px_40px_rgba(20,10,5,0.3)] sm:text-[clamp(3.5rem,calc(var(--vw)*8.6),8rem)]"
             >
               <span ref={hiRef}>Hi, I&rsquo;m </span>
               <span ref={wordRef} className="inline-block origin-top-left">

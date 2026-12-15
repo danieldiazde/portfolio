@@ -1,0 +1,3 @@
+# generated files: pnpm writes the lockfile, scripts/trace-outlines.py the outlines
+pnpm-lock.yaml
+src/content/outlines/

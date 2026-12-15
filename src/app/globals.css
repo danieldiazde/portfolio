@@ -12,19 +12,7 @@
   --gutter: 24px;
   --background: 48 33% 97%;
   --foreground: 60 4% 8%;
-  --card: 48 33% 97%;
-  --card-foreground: 60 4% 8%;
-  --primary: 176 40% 31%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 48 25% 92%;
-  --secondary-foreground: 60 4% 8%;
-  --muted: 48 25% 92%;
-  --muted-foreground: 52 5% 40%;
-  --accent: 176 32% 36%;
-  --accent-foreground: 0 0% 100%;
   --border: 48 17% 89%;
-  --input: 48 17% 89%;
-  --ring: 176 40% 31%;
 }
 
 * {
@@ -39,30 +27,6 @@ html {
 body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-}
-
-h1,
-h2 {
-  font-family: var(--font-serif), ui-serif, Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.site-container {
-  width: min(100% - 2rem, 1160px);
-  margin-inline: auto;
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
 }
 
 /* no grey flash on tap: links and buttons have their own hover and focus styles */
