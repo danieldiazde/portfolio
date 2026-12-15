@@ -1,10 +1,8 @@
-import { Github, Linkedin, Mail } from "lucide-react";
 import { site } from "./site";
 
 export type SocialLink = {
   label: "GitHub" | "LinkedIn" | "Email";
   href?: string;
-  icon: typeof Github;
   visible: boolean;
 };
 
@@ -32,19 +30,16 @@ export const socials: SocialLink[] = [
   {
     label: "GitHub",
     href: githubUrl,
-    icon: Github,
     visible: true,
   },
   {
     label: "LinkedIn",
     href: toAbsoluteUrl(linkedInUrl),
-    icon: Linkedin,
     visible: Boolean(linkedInUrl),
   },
   {
     label: "Email",
     href: email ? `mailto:${email}` : undefined,
-    icon: Mail,
     visible: Boolean(email),
   },
 ];

@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  /* 1% of the page's content width and the scrollbar's width, measured by the lab
-     page (its content scrolls in a box with its own scrollbar); plain 1vw until then */
+  /* 1% of the page's content width and the scrollbar's width, measured by the page
+     (its content scrolls in a box with its own scrollbar); plain 1vw until then */
   --vw: 1vw;
   --sbw: 0px;
-  /* the lab page's outer horizontal edge, shared by the menu button, the experience
+  /* the page's outer horizontal edge, shared by the menu button, the experience
      card, project rows, education and the footer */
   --gutter: 24px;
   --background: 48 33% 97%;
@@ -65,8 +65,13 @@ h2 {
   display: none;
 }
 
+/* no grey flash on tap: links and buttons have their own hover and focus styles */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* the home page scroller gets the dark native scrollbar */
-.lab-scroll {
+.page-scroll {
   color-scheme: dark;
 }
 

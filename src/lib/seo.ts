@@ -35,7 +35,7 @@ export function createMetadata({
       siteName: site.name,
       images: [
         {
-          url: absoluteUrl("/images/og/default-og.png"),
+          url: absoluteUrl("/images/og/hero.jpg"),
           width: 1200,
           height: 630,
           alt: `${site.name} portfolio`,
@@ -46,7 +46,7 @@ export function createMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [absoluteUrl("/images/og/default-og.png")],
+      images: [absoluteUrl("/images/og/hero.jpg")],
     },
   };
 }
