@@ -211,7 +211,7 @@ export function RotatingTabs({
     (bar.current?.children[to] as HTMLElement)?.focus();
   };
 
-  // one neighbour each side shows as a sliver at the screen edges
+  // one neighbour each side shows as a sliver at the edges
   const lo = Math.min(span[0], pos) - 1;
   const hi = Math.max(span[1], pos) + 1;
   const slots: number[] = [];
@@ -263,8 +263,11 @@ export function RotatingTabs({
       onBlur={() => setHold(false)}
     >
       <style>{CSS}</style>
-      {/* tabs line up with the cards' left edge */}
-      <div className="-mx-[11px] flex items-center justify-between gap-6 sm:mx-0 sm:pl-[30px] sm:pr-[30px]">
+      {/* tabs line up with the cards' left edge. Phones show no tabs, as on Palantir:
+          the cards either side peek in instead. The row stays for screen readers and
+          comes up for a keyboard; it is never display:none, since its fill is what
+          moves the carousel on. */}
+      <div className="-mx-[11px] flex items-center justify-between gap-6 max-md:sr-only max-md:focus-within:not-sr-only sm:mx-0 sm:pl-[30px] sm:pr-[30px]">
         <div
           ref={bar}
           role="tablist"
@@ -326,7 +329,8 @@ export function RotatingTabs({
         onMouseLeave={() => setOver(false)}
         role="tabpanel"
         aria-labelledby={`tab-${tabs[active].id}`}
-        className="relative mx-[13px] mt-6 touch-pan-y [--rt-gap:20px] sm:mx-[30px] sm:mt-7 sm:[--rt-gap:45px]"
+        // phones: the neighbours show as slim slivers, cut short of the screen edges
+        className="relative mx-[17px] touch-pan-y [--rt-gap:10px] max-md:[clip-path:inset(-12px_-20px)] md:mx-[30px] md:mt-7 md:[--rt-gap:45px]"
         onPointerDown={(e) => {
           swiped.current = false;
           if (e.pointerType === "mouse" || moving) return;

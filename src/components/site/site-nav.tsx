@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, RefObject } from "react";
 import { resumes } from "@/content/resumes";
 import { getSocial } from "@/content/socials";
+import { ArrowUpRight } from "./arrow";
 
 const EASE = "ease-out-expo";
 const OPEN_EASE = "ease-in-out-cubic";
@@ -311,7 +312,10 @@ export function SiteNav({
                       className={plusLink}
                     >
                       {plus}
-                      CV ↗
+                      <span>
+                        CV&nbsp;
+                        <ArrowUpRight />
+                      </span>
                     </a>
                   </li>
                 </ul>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { showcase, type ShowcaseItem } from "@/content/showcase";
+import { ArrowUpRight } from "./arrow";
 
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E\")";
@@ -12,7 +13,7 @@ const GRAIN =
 // it; projects without an image get the grey placeholder.
 function Banner({ item }: { item: ShowcaseItem }) {
   return (
-    <div className="relative aspect-[2.4/1] overflow-hidden rounded-[4px] bg-[#0b0a12] md:aspect-auto md:h-full">
+    <div className="relative aspect-[2/1] overflow-hidden rounded-[4px] bg-[#0b0a12] md:aspect-auto md:h-full">
       {item.image ? (
         <Image
           src={item.image}
@@ -79,42 +80,38 @@ function Row({
             className={`order-1 text-[clamp(2.25rem,calc(var(--vw)*3.6),3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-[#14110e] md:order-none ${text}`}
           >
             {item.title}
-            {live && (
-              <span
-                aria-hidden
-                className="ml-2 hidden text-[0.55em] align-[0.35em] text-[#a1a1a1] [@media(hover:none)]:inline"
-              >
-                ↗
-              </span>
-            )}
           </h3>
-          <div className="relative order-3 md:order-none">
+          <div className="relative order-2 md:order-none">
             <p
               className={`max-w-[42ch] text-[13px] font-medium uppercase leading-[1.05] tracking-[0.037rem] text-[#14110e] md:text-[12px] md:tracking-[0.03rem] ${text}`}
             >
               {item.tagline}
             </p>
             {/* The tagline stays on the image's bottom edge; the link hangs below it
-                in the row's bottom padding, so nothing else moves. It slides up from
-                behind its own clip edge, no fade, as Anduril's does. */}
+                in the row's bottom padding, so nothing else moves. With a mouse it
+                slides up from behind its own clip edge on hover, no fade, as Anduril's
+                does; on touch screens it is always there, and phones stack it above
+                the image, as Anduril's phone layout does. */}
             {item.href && (
-              <span className="absolute left-0 top-full hidden overflow-hidden md:block">
+              <span className="block overflow-hidden md:absolute md:left-0 md:top-full">
                 <span
-                  className={`block translate-y-full whitespace-nowrap pt-4 text-[14px] text-[#a1a1a1] ${REVEAL} md:[@media(hover:hover)]:group-data-[hot=true]:translate-y-0 group-focus-visible:translate-y-0`}
+                  className={`flex items-center gap-2.5 whitespace-nowrap pt-4 text-[15px] text-[#6f6f6c] ${REVEAL} md:text-[14px] md:[@media(hover:hover)]:translate-y-full md:[@media(hover:hover)]:text-[#a1a1a1] md:[@media(hover:hover)]:group-data-[hot=true]:translate-y-0 group-focus-visible:translate-y-0 group-focus-visible:text-[#a1a1a1]`}
                 >
-                  {item.title} ↗
+                  {item.title}
+                  <ArrowUpRight />
                 </span>
               </span>
             )}
           </div>
         </div>
-        <div className="order-2 md:order-none">
+        <div className="order-3 max-md:mt-3 md:order-none">
           <Banner item={item} />
         </div>
       </div>
     </>
   );
-  const cls = `group relative block border-t border-[#14110e]/25 pb-14 pt-8 outline-none ${live ? "data-[hot=true]:z-10 focus-visible:z-10" : ""} md:pb-[calc(var(--vw)*4.4)] md:pt-[calc(var(--vw)*2.1)]`;
+  // touch screens show the link line for good, so the padding it hangs in grows to fit
+  const cls = `group relative block border-t border-[#14110e]/25 pb-14 pt-8 outline-none ${live ? "data-[hot=true]:z-10 focus-visible:z-10" : ""} md:pb-[calc(var(--vw)*4.4)] md:pt-[calc(var(--vw)*2.1)] md:[@media(hover:none)]:pb-[calc(var(--vw)*4.4_+_40px)]`;
   return item.href ? (
     <a
       href={item.href}

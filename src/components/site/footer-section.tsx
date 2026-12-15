@@ -3,6 +3,7 @@
 import { resumes } from "@/content/resumes";
 import { site } from "@/content/site";
 import { getSocial } from "@/content/socials";
+import { ArrowUpRight } from "./arrow";
 import { FooterNoise } from "./footer-noise";
 
 const label =
@@ -31,7 +32,7 @@ export function FooterSection() {
     },
     {
       title: "Work with me",
-      items: [{ label: "CV ↗", href: resume.href, external: true }],
+      items: [{ label: "CV", href: resume.href, external: true, arrow: true }],
     },
     {
       title: "Social",
@@ -81,6 +82,12 @@ export function FooterSection() {
                         className={link}
                       >
                         {i.label}
+                        {"arrow" in i && i.arrow && (
+                          <>
+                            &nbsp;
+                            <ArrowUpRight />
+                          </>
+                        )}
                       </a>
                     </li>
                   ))}

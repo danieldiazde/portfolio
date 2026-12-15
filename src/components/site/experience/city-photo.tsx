@@ -8,8 +8,11 @@ import pittsburghOutline from "@/content/outlines/pittsburgh-outline.json";
 
 /** Widths each city photo is pre-rendered at, in public/images/experience/<id>/<w>.jpg. */
 const WIDTHS = [1280, 1920, 2560, 3840];
-/** Narrow cards crop the photo to their height, so it runs about twice their width. */
-const SIZES = "(max-width: 767px) 200vw, 125vw";
+/**
+ * Phone cards are nearly square and crop the photo to their height, so it runs about
+ * 1.5 times the card's width (the 2:1 Pittsburgh photo; Mexico City is less).
+ */
+const SIZES = "(max-width: 767px) 150vw, 125vw";
 
 type Outline = { w: number; h: number; groups: { d: string; len: number }[] };
 
@@ -19,8 +22,9 @@ const OUTLINES: Record<PhotoId, Outline> = {
 };
 
 /**
- * Where the frame sits on the photo, as 0-1 fractions, for wide and for narrow cards.
- * The photo and its traced outline share one box, so they always line up.
+ * Where the frame sits on the photo, as 0-1 fractions, for wide cards and for the
+ * near-square phone cards. The photo and its traced outline share one box, so they
+ * always line up.
  */
 const FOCUS: Record<
   PhotoId,
@@ -29,24 +33,20 @@ const FOCUS: Record<
     /** Zoom on wide cards, to push the city clear of the text panel. */
     zoom: number;
     narrow: [number, number];
-    /** Narrow cards: drop the photo this far down so the text panel sits over sky. */
-    drop: string;
-    /** Colour of the photo's top edge, which fills the gap above it. */
+    /** The photo's sky colour, shown while it loads. */
     sky: string;
   }
 > = {
   pittsburgh: {
     wide: [0.4, 0.2],
     zoom: 1.25,
-    narrow: [0.6, 0],
-    drop: "200px",
+    narrow: [0.6, 0.5],
     sky: "#1e1b47",
   },
   "mexico-city": {
     wide: [0.5, 0],
     zoom: 1,
-    narrow: [0.62, 0],
-    drop: "190px",
+    narrow: [0.62, 0.5],
     sky: "#295398",
   },
 };
@@ -55,8 +55,8 @@ const CSS = `
 .city{container-type:size}
 .city .fit{position:absolute;--w:calc(max(100cqw,100cqh*var(--ar))*var(--z));--h:calc(max(100cqh,100cqw/var(--ar))*var(--z));width:var(--w);height:var(--h);
 left:calc((100cqw - var(--w))*var(--wx));top:calc((100cqh - var(--h))*var(--wy))}
-@media (max-width:767px){.city .fit{height:calc(100cqh - var(--mt));width:calc((100cqh - var(--mt))*var(--ar));top:var(--mt);left:calc((100cqw - (100cqh - var(--mt))*var(--ar))*var(--nx));
--webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%)}}
+@media (max-width:767px){.city .fit{--w:max(100cqw,100cqh*var(--ar));--h:max(100cqh,100cqw/var(--ar));
+left:calc((100cqw - var(--w))*var(--nx));top:calc((100cqh - var(--h))*var(--ny))}}
 .city .lines{display:none}
 .city.accent .lines{display:block;animation:city-out .8s ease-in 1.7s forwards}
 .city.accent .lines path{stroke-dasharray:1;stroke-dashoffset:1;animation:city-draw .6s cubic-bezier(.4,.1,.3,1) calc(var(--i)*36ms) forwards}
@@ -93,7 +93,6 @@ export function CityPhoto({
     "--wy": focus.wide[1],
     "--nx": focus.narrow[0],
     "--ny": focus.narrow[1],
-    "--mt": focus.drop,
   } as CSSProperties;
 
   return (
@@ -144,7 +143,8 @@ export function CityPhoto({
           ))}
         </svg>
       </div>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_75%_at_0%_0%,rgba(0,0,0,0.5),transparent)]" />
+      {/* shades the corner under the wide cards' text panel */}
+      <div className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(65%_75%_at_0%_0%,rgba(0,0,0,0.5),transparent)] md:block" />
       <a
         href={credit.sourceUrl}
         target="_blank"

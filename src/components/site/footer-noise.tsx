@@ -19,13 +19,20 @@ const REACH = 230;
 const PUSH = 90;
 /** Seconds for the burst to resolve out of noise when it first comes into view. */
 const FORM = 2.6;
+/**
+ * Touch screens have no cursor to bend the rays, so a slow wind sways them instead:
+ * without it the burst forms and then stands still, which reads as stuck. How far the
+ * longest ray's tip travels, in CSS px.
+ */
+const SWAY = 10;
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /**
  * A burst of rays fanning up from the bottom centre, each drawn in diffusion grain,
- * that resolve out of noise when the footer scrolls in and bend away from the cursor.
- * Drawn on a canvas; it runs only while the footer is on screen.
+ * that resolve out of noise once the burst's base scrolls into view, and bend away from
+ * the cursor (on touch screens, sway in a slow wind). Drawn on a canvas; it runs only
+ * while the footer is on screen.
  */
 export function FooterNoise() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -42,6 +49,7 @@ export function FooterNoise() {
     let scale = 1;
     let img: ImageData | null = null;
     // per ray: direction, length, bend (spring state), colour, brightness, end node
+    const ang = new Float32Array(RAYS);
     const dx = new Float32Array(RAYS);
     const dy = new Float32Array(RAYS);
     const len = new Float32Array(RAYS);
@@ -62,6 +70,7 @@ export function FooterNoise() {
     let sp = new Float32Array(0);
     let ox = 0;
     let oy = 0;
+    let reach = 0;
 
     const seed = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -73,11 +82,12 @@ export function FooterNoise() {
       img = ctx.createImageData(cv.width, cv.height);
       ox = w / 2;
       oy = h + 8;
-      const reach = Math.min(h * 0.78, w * 0.42);
+      reach = Math.min(h * 0.78, w * 0.42);
       let total = 0;
       for (let i = 0; i < RAYS; i++) {
         // a fan from just above horizontal on each side, tallest in the middle
         const a = Math.PI * (0.06 + 0.88 * Math.random());
+        ang[i] = a;
         dx[i] = Math.cos(a);
         dy[i] = -Math.sin(a);
         len[i] =
@@ -129,11 +139,21 @@ export function FooterNoise() {
       mx = my = -1e4;
     };
 
+    const scroller = document.getElementById("page-scroll");
+    const touch = window.matchMedia("(hover: none)").matches;
     let t = 0;
     let form = reduced ? 1 : 0;
+    // The footer comes into view top first, and the burst grows from its bottom edge:
+    // forming as soon as the footer shows would leave little to see by the time the
+    // burst itself scrolls up into view. So it holds as noise until its base is in view.
+    let started = reduced;
     const draw = (dt: number) => {
       t += dt;
-      form = Math.min(1, form + dt / FORM);
+      if (!started) {
+        const bottom = scroller?.getBoundingClientRect().bottom ?? innerHeight;
+        started = cv.getBoundingClientRect().bottom - reach * 0.6 < bottom;
+      }
+      if (started) form = Math.min(1, form + dt / FORM);
       if (!img) return;
       const d = img.data;
       d.fill(0);
@@ -156,6 +176,16 @@ export function FooterNoise() {
             (1 - dist / REACH) ** 1.5 * PUSH * Math.sqrt(along / len[i]);
           tx = (-qx / dist) * f;
           ty = (-qy / dist) * f;
+        }
+        if (touch) {
+          // across the ray, in a wave that rolls over the fan; two speeds, so it
+          // never settles into an obvious loop
+          const wind =
+            ((SWAY * len[i]) / reach) *
+            (0.65 * Math.sin(t * 0.9 - ang[i] * 2.4) +
+              0.35 * Math.sin(t * 0.53 + ang[i] * 1.7 + 1.3));
+          tx -= dy[i] * wind;
+          ty += dx[i] * wind;
         }
         vbx[i] += ((tx - bx[i]) * 90 - vbx[i] * 9) * dt;
         vby[i] += ((ty - by[i]) * 90 - vby[i] * 9) * dt;
